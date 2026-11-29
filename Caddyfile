@@ -1,0 +1,8 @@
+www.pyaesone-phyo.com {
+	redir https://pyaesone-phyo.com{uri} permanent
+}
+
+pyaesone-phyo.com {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

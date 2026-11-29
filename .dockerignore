@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+learn
+REQUIREMENTS.md
+CLAUDE.md
+Dockerfile
+docker-compose.yml
+*.md

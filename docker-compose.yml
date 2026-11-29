@@ -1,0 +1,33 @@
+# Run on the VPS:  docker compose up -d --build
+# Needs a `.env.local` file next to this file (copy from .env.example).
+services:
+  app:
+    build:
+      context: .
+      secrets:
+        - dotenv
+    env_file: .env.local # runtime environment variables
+    restart: unless-stopped
+    expose:
+      - "3000" # reachable by Caddy only, not published to the internet
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # keeps TLS certificates across restarts
+      - caddy_config:/config
+    depends_on:
+      - app
+
+secrets:
+  dotenv:
+    file: ./.env.local
+
+volumes:
+  caddy_data:
+  caddy_config:
