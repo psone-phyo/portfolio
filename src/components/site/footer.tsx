@@ -28,8 +28,8 @@ export async function SiteFooter() {
             <li key={l.url}>
               <a
                 href={l.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                // mailto: opens the mail app; only web links get a new tab
+                {...(l.url.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                 className="hover:text-accent-glow"
               >
                 {l.label}

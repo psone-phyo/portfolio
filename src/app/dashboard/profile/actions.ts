@@ -8,6 +8,11 @@ import { requireAdmin } from "@/lib/auth";
 import { fromZod, orNull, str, type ActionState } from "@/lib/action-state";
 
 const httpUrl = z.url({ protocol: /^https?$/ });
+// Social links may also be an email link (mailto:). Still an allowlist, so
+// dangerous schemes like javascript: or data: are rejected.
+const socialUrl = z.union([httpUrl, z.string().regex(/^mailto:[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/)], {
+  error: "Use an https:// link or mailto:you@example.com",
+});
 
 const schema = z.object({
   name: z.string().min(1, "Name is required").max(100),
@@ -16,7 +21,7 @@ const schema = z.object({
   location: z.string().max(100),
   avatarUrl: z.union([httpUrl, z.literal("")]),
   resumeUrl: z.union([httpUrl, z.literal("")]),
-  socialLinks: z.array(z.object({ label: z.string().min(1).max(40), url: httpUrl })).max(12),
+  socialLinks: z.array(z.object({ label: z.string().min(1).max(40), url: socialUrl })).max(12),
 });
 
 export async function saveProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
