@@ -87,50 +87,117 @@ const projectData: ProjectSeed[] = [
     slug: "clinic-queue-system",
     title: "Clinic Queue System",
     summary:
-      "Real-time queue system for a dental clinic: patients scan a QR code for a number, and a public display and receptionist dashboard update live.",
-    techStack: ["TypeScript", "React", "Node.js", "Express", "MongoDB", "Redis", "Socket.IO", "Docker", "GitHub Actions"],
+      "Real-time queue system for a dental clinic: patients scan a QR code for a number, while a public display and the receptionist desk update live.",
+    techStack: ["TypeScript", "React", "Node.js", "Express", "MongoDB", "Redis", "Socket.IO", "Vitest", "Docker", "GitHub Actions"],
     repoUrl: "https://github.com/psone-phyo/queue_system",
     featured: true,
     content: `
-<p>A real-time, web-based queue management system for a dental clinic, built as a client-focused digital transformation case study for my degree.</p>
-<h2>What it does</h2>
+<p>A real-time, web-based queue management system for a dental clinic, built as a client-focused digital transformation case study for my degree. Patients join from their phone, a screen in the waiting room shows who is being served, and receptionists run the queue from a dashboard.</p>
+
+<h2>Features</h2>
+<h3>Patients</h3>
 <ul>
-<li><strong>Patients</strong> scan a QR code and get a queue number instantly, with no account or login. Reopening the browser restores the same ticket.</li>
-<li><strong>Public display</strong> shows the number being served, upcoming numbers and missed numbers, updated in real time.</li>
-<li><strong>Receptionists</strong> call the next patient, skip, mark as missed and assign rooms from a dashboard.</li>
-<li><strong>Managers</strong> create staff accounts and see queue statistics.</li>
+<li>Scan a QR code and enter a name to get a ticket such as <code>A012</code>. No account or app needed.</li>
+<li>See live status: how many people are ahead, an estimated wait time, and which room to go to once called.</li>
+<li>Close the browser and come back later: the same ticket is restored from a secure cookie.</li>
 </ul>
-<h2>How it's built</h2>
+<h3>Waiting-room display</h3>
 <ul>
-<li>Node.js, TypeScript and Express backend in an MVC structure, with a React frontend.</li>
-<li>Socket.IO pushes queue changes to every screen at once.</li>
-<li>MongoDB (Mongoose) stores queues and staff; Redis keeps the queue-number counters.</li>
-<li>JWT access and refresh tokens with role-based access for staff, cookie sessions for patients, and Zod validation on every request.</li>
-<li>API tests with Vitest and Supertest run in GitHub Actions CI; Docker Compose starts everything locally with one command.</li>
-</ul>`,
+<li>Shows the numbers being served with their rooms, the next 50 waiting numbers and recently missed numbers.</li>
+<li>Shows ticket numbers only. Patient names never leave the server for the public screen.</li>
+</ul>
+<h3>Receptionists</h3>
+<ul>
+<li>Call the next patient, assign a room, check the patient in when they arrive and check them out when done.</li>
+<li>Mark no-shows as missed, call a missed patient again, or remove a ticket.</li>
+<li>Pause the queue when the clinic is full. The pause resets by itself the next day.</li>
+<li>Add walk-in patients who don't have a phone.</li>
+</ul>
+<h3>Admins</h3>
+<ul>
+<li>Manage staff accounts and roles, rooms, and settings such as the average service time and the auto-miss timeout.</li>
+<li>Today's statistics: totals by status and the average wait time.</li>
+</ul>
+
+<h2>Technical highlights</h2>
+<h3>No duplicate numbers or double calls</h3>
+<ul>
+<li>Ticket numbers come from a Redis <code>INCR</code> counter per day. Redis runs commands one at a time, so two patients joining at the same moment never get the same number, and numbers restart at A001 each day.</li>
+<li>"Call next" takes a short Redis lock (<code>SET NX</code> with expiry), so two receptionists clicking at once can't call the same patient. The lock is released with a small Lua script that only deletes it if this request still owns it.</li>
+<li>Rooms are claimed with a conditional MongoDB update that only succeeds if the room is free, so one room can't hold two patients.</li>
+</ul>
+<h3>Real-time updates</h3>
+<ul>
+<li>Socket.IO with separate channels: the public display, the staff dashboard (only after the access token is verified) and a private channel for each patient's ticket.</li>
+<li>Patients called but not checked in within the configured time are moved to "missed" automatically. Every update is conditional, so a patient checked in at the same moment is never marked missed.</li>
+</ul>
+<h3>Security</h3>
+<ul>
+<li>Staff passwords hashed with Argon2. Short-lived JWT access tokens plus refresh tokens that rotate on every use; refresh tokens are stored hashed in Redis so they can be revoked.</li>
+<li>Patients have no login: their ticket is tied to a random token in an httpOnly cookie.</li>
+<li>Role-based access for admin and receptionist, Zod validation on every request, and Helmet security headers.</li>
+<li>The first admin is created from environment variables, and the default password is refused in production.</li>
+</ul>
+<h3>Testing and delivery</h3>
+<ul>
+<li>35 backend API tests (Vitest, Supertest and an in-memory MongoDB) plus frontend component tests.</li>
+<li>GitHub Actions runs the backend tests on every push and pull request.</li>
+<li>Docker Compose starts MongoDB, Redis, the API and the frontend (served by Nginx) with one command.</li>
+</ul>
+
+<h2>Architecture</h2>
+<p>Express API in a routes → controllers → services → models structure, with MongoDB (Mongoose) for tickets, rooms, staff and settings, and Redis for counters, locks, the pause flag and refresh tokens. The React frontend is built with Vite and Tailwind CSS.</p>`,
   },
   {
     slug: "portfolio-cms",
     title: "Portfolio with built-in CMS",
     summary:
-      "This site: a Next.js portfolio with an admin dashboard for editing projects, experience, skills and blog posts.",
-    techStack: ["Next.js", "TypeScript", "React", "Supabase", "PostgreSQL", "Drizzle ORM", "Tailwind CSS", "Docker"],
+      "This site: a Next.js 16 portfolio with a private dashboard to edit everything you see, plus a blog, contact form and privacy-friendly analytics.",
+    techStack: ["Next.js", "TypeScript", "React", "Supabase", "PostgreSQL", "Drizzle ORM", "Tailwind CSS", "Tiptap", "Docker"],
     repoUrl: "https://github.com/psone-phyo/portfolio",
     featured: true,
     content: `
-<h2>What it does</h2>
+<p>I built my own portfolio as a full product instead of a static page: every piece of content comes from a database and is edited from a private dashboard.</p>
+
+<h2>Features</h2>
+<h3>Public site</h3>
 <ul>
-<li>Public pages for projects, blog posts, about, resume and contact.</li>
-<li>A private dashboard, limited to my GitHub account, to edit every piece of content with a rich-text editor and image uploads.</li>
-<li>Contact form with spam protection, rate limiting and email notifications.</li>
-<li>Privacy-friendly page-view counters, plus sitemap, RSS feed and SEO metadata.</li>
+<li>Home, About, Projects, Blog, Resume and Contact pages.</li>
+<li>Blog with tags, search and scheduled publishing.</li>
+<li>Sitemap, robots.txt, an RSS feed and Open Graph metadata for sharing.</li>
 </ul>
-<h2>How it's built</h2>
+<h3>Dashboard</h3>
 <ul>
-<li>Next.js 16 with Cache Components: public pages are cached and tagged, and each dashboard save expires only the affected entries.</li>
-<li>Supabase for PostgreSQL, authentication and file storage, with Drizzle ORM for typed queries and migrations.</li>
-<li>Row Level Security on every table, and all rich text sanitised before it is stored.</li>
-<li>Set up for deployment with Docker and Caddy on a VPS.</li>
+<li>Sign in with GitHub. Only my GitHub account, checked by its numeric user id, can open the dashboard.</li>
+<li>Edit profile, skills, experience, projects and blog posts, and set the order of skills and projects.</li>
+<li>A rich-text editor (Tiptap) with image upload, and resume upload as a PDF.</li>
+<li>A messages inbox for the contact form.</li>
+<li>Analytics: daily views per page, post and project.</li>
+</ul>
+
+<h2>Technical highlights</h2>
+<h3>Fast pages that still update instantly</h3>
+<ul>
+<li>Uses Next.js 16 Cache Components: public data is cached and tagged by type (profile, projects, posts…).</li>
+<li>Every dashboard save expires only the matching tag, so visitors get static-site speed and edits appear immediately.</li>
+</ul>
+<h3>Security</h3>
+<ul>
+<li>Every dashboard page and server action checks the admin session on the server.</li>
+<li>Row Level Security is enabled on every Postgres table, so the public Supabase key can read nothing.</li>
+<li>Rich text is sanitised with an allow-list before it is stored, to prevent stored XSS.</li>
+<li>Uploads are checked by their real file signature (magic bytes), not the file name, with size limits of 5 MB for images and 10 MB for PDFs.</li>
+<li>The contact form has a honeypot field and a rate limit, and stores visitor IPs only as hashes.</li>
+</ul>
+<h3>Privacy-friendly analytics</h3>
+<ul>
+<li>One counter row per page per day instead of one row per visit, so no personal data is stored.</li>
+<li>Bots and my own visits are ignored.</li>
+</ul>
+<h3>Data and deployment</h3>
+<ul>
+<li>PostgreSQL on Supabase with Drizzle ORM for typed queries and migrations; Supabase Storage for images and files.</li>
+<li>Set up for deployment with Docker and Caddy (automatic HTTPS) on a VPS, with a health-check endpoint.</li>
 </ul>`,
   },
   {
@@ -138,65 +205,113 @@ const projectData: ProjectSeed[] = [
     title: "AI Bus Booking Assistant",
     summary:
       "A chatbot for a bus ticketing platform: search buses in plain language, hold seats, check bookings and change travel dates.",
-    techStack: ["Python", "FastAPI", "ChromaDB", "RAG", "Redis", "Laravel"],
+    techStack: ["Python", "FastAPI", "ChromaDB", "RAG", "Redis", "Laravel", "Tailwind CSS"],
     featured: true,
     content: `
 <p><em>Freelance project for a bus ticketing platform. Not launched yet.</em></p>
-<h2>What it does</h2>
+<p>Booking a bus ticket usually means filling in forms or calling support. This assistant lets customers do it in a chat instead, using the ticketing platform's real data.</p>
+
+<h2>What customers can do</h2>
 <ul>
-<li>Customers search for buses in plain language, hold seats in real time, check booking status and ask to change their travel date.</li>
-<li>Answers FAQ and schedule questions with retrieval-augmented generation (RAG) over ChromaDB.</li>
+<li>Search for buses in plain language, for example by route and date.</li>
+<li>Hold seats in real time while they decide.</li>
+<li>Check the status of an existing booking.</li>
+<li>Ask to change their travel date.</li>
+<li>Get answers to common questions and schedule enquiries.</li>
 </ul>
+
 <h2>How it's built</h2>
 <ul>
-<li>A FastAPI service connected to the existing Laravel ticketing platform.</li>
-<li>When a record changes in Laravel, a queue job updates only that record in the vector store, so answers stay current with no batch re-indexing or downtime.</li>
+<li>A Python FastAPI service that connects to the existing Laravel ticketing platform.</li>
+<li>Retrieval-augmented generation (RAG): FAQs and schedules are stored in ChromaDB, and the most relevant entries are found by semantic search and used to answer.</li>
+<li>Real-time sync without downtime: when a record changes in Laravel, a queue job updates only that record in the vector store, so answers stay current without re-indexing everything.</li>
+</ul>`,
+  },
+  {
+    slug: "axion",
+    title: "Axion: VPN subscription management",
+    summary:
+      "An admin panel that sells and manages VPN subscriptions: it creates and revokes Outline VPN keys automatically, picks the least-busy server and tracks payments.",
+    techStack: ["Laravel 12", "Filament 4", "PHP 8.2", "MySQL", "Outline API", "GitHub Actions"],
+    repoUrl: "https://github.com/psone-phyo/axion",
+    featured: false,
+    content: `
+<p>Axion is an admin panel for a business that sells VPN access (Outline and similar proxy services). It replaces manual work: creating access keys by hand, tracking who has paid, and remembering to switch off expired customers.</p>
+
+<h2>Features</h2>
+<ul>
+<li><strong>Customers and subscriptions:</strong> create a subscription for a customer, choose a service (platform, region, duration, price) and apply a discount.</li>
+<li><strong>Automatic VPN keys:</strong> creating a subscription creates an access key on an Outline server through its API. Keys can be renamed or deleted from the panel.</li>
+<li><strong>Smart server choice:</strong> the system picks an active server that supports the platform in the right region, has free capacity, and has the fewest active customers.</li>
+<li><strong>Extensions:</strong> extend an active subscription with a matching service; the new period starts the day after the current one ends and is recorded as a separate payment.</li>
+<li><strong>Automatic expiry:</strong> a scheduled job runs every night, expires subscriptions that ended and revokes their VPN keys. Another job notifies admins at 6 pm about subscriptions ending tomorrow.</li>
+<li><strong>Payment settlement ("clears"):</strong> group each admin's uncollected payments up to a date into one settlement batch, so it's clear who collected how much.</li>
+<li><strong>Dashboard:</strong> revenue chart and key numbers, CSV export of subscriptions, and a log viewer.</li>
+<li><strong>Roles and permissions</strong> for each admin user (Filament Shield and Spatie Permission).</li>
+</ul>
+
+<h2>Technical highlights</h2>
+<ul>
+<li>Business logic lives in service classes (provisioning, server selection, extension, lifecycle, settlement), not in the UI.</li>
+<li>Creating a subscription, its payment record and its VPN key happens inside one database transaction, so a failure never leaves half-created data.</li>
+<li>If revoking a key on a server fails, the error is saved on that record and logged, and the nightly job carries on with the rest.</li>
+<li>Pushing to <code>main</code> deploys automatically to the server over SSH with GitHub Actions.</li>
 </ul>`,
   },
   {
     slug: "serverless-report-engine",
     title: "Serverless SQL-to-CSV Report Engine",
     summary:
-      "A serverless function that turns one signed JSON request into a downloadable CSV report, uploaded to Cloudflare R2.",
-    techStack: ["PHP 8.2", "DigitalOcean Functions", "MySQL", "Cloudflare R2"],
+      "A serverless function that turns one signed JSON request into a multi-section CSV report, uploads it to Cloudflare R2 and can email the link.",
+    techStack: ["PHP 8.2", "DigitalOcean Functions", "MySQL", "Cloudflare R2", "SMTP"],
     repoUrl: "https://github.com/psone-phyo/serverless-reporting-fn",
     featured: false,
     content: `
-<h2>Why</h2>
-<p>Report requests change often: a new column, another total, a different grouping. Instead of writing a new export endpoint each time, one request describes the whole report.</p>
-<h2>How it works</h2>
+<h2>Why I built it</h2>
+<p>Report requests change all the time: a new column, another total, a different grouping, or data from another project. Instead of writing a new export endpoint for every report, one request describes the whole report and the function does the rest.</p>
+
+<h2>What a request can describe</h2>
 <ul>
-<li>The request defines the SQL datasets, output columns, calculated fields, groupings and totals.</li>
-<li>Results stream to CSV with unbuffered queries, so large reports use little memory.</li>
-<li>The file is uploaded to Cloudflare R2, and the download link can be emailed.</li>
-<li>Security first: IP allow-list, HMAC-SHA256 signature and timestamp expiry are all checked before any database connection opens.</li>
+<li><strong>Datasets:</strong> SQL queries with their values passed separately as bindings (prepared statements, never string-built SQL).</li>
+<li><strong>Sections:</strong> detailed tables, or group summaries that group rows and add up columns. Several sections go into one CSV file, and one dataset can feed more than one section.</li>
+<li><strong>Columns:</strong> rename fields, fall back to another field when empty, map stored codes to labels, multiply, add or subtract fields, and pull nested values out of JSON or PHP-serialized data.</li>
+<li><strong>Summary rows:</strong> labels, sums and row counts.</li>
+<li><strong>Email:</strong> recipients, subject and an HTML body with the download link.</li>
+<li><strong>Project:</strong> choose which database to read from, from an allow-list of connections.</li>
+</ul>
+
+<h2>Technical highlights</h2>
+<ul>
+<li><strong>Low memory on large reports:</strong> rows are read with unbuffered queries and written to the CSV as they arrive, instead of loading everything into memory.</li>
+<li><strong>Security before anything else:</strong> the caller's IP must be allowed, the request must carry a valid HMAC-SHA256 signature over a timestamp and the sorted JSON body, and old timestamps are rejected. All of this is checked before a database connection is opened.</li>
+<li><strong>Cloud delivery:</strong> the finished file is uploaded to Cloudflare R2 and the response returns its public URL plus row counts per dataset.</li>
+<li>Deployed as a DigitalOcean Functions web action on the PHP 8.2 runtime.</li>
 </ul>`,
   },
   {
     slug: "myanmar-payment-packages",
     title: "Laravel packages for Myanmar payment gateways",
     summary:
-      "Open-source Laravel packages for AYA Pay and UAB Pay, packaged from the payment integrations I built at work.",
-    techStack: ["PHP", "Laravel"],
+      "Open-source Laravel packages for AYA Bank (AYA Gateway and AYA Pay) and UAB Bank (TransactEase) payments, packaged from the integrations I built at work.",
+    techStack: ["PHP", "Laravel", "Composer"],
     repoUrl: "https://github.com/psone-phyo/ayapayment",
     featured: false,
     content: `
-<p>Reusable Laravel packages for the AYA Pay and UAB Pay payment gateways, so other Laravel apps can add them without rewriting the integration.</p>
+<p>Each payment provider in Myanmar has its own API, signing rules and callback format. I packaged the integrations I built at work into Laravel packages, so other Laravel apps can install them with Composer and set them up with a config file and environment variables.</p>
+
+<h2>AYA payment package</h2>
+<p><a href="https://github.com/psone-phyo/ayapayment">github.com/psone-phyo/ayapayment</a></p>
 <ul>
-<li><a href="https://github.com/psone-phyo/ayapayment">AYA Pay package</a></li>
-<li><a href="https://github.com/psone-phyo/uab-payment">UAB Pay package</a></li>
+<li><strong>AYA Gateway:</strong> list available payment services, build the signed payment form (HMAC-SHA256 checksum) and look up a transaction's status.</li>
+<li><strong>AYA Pay (in-app):</strong> get an access token and merchant login, send a push payment request to the customer's phone or create a QR payment, refund a payment and check its status.</li>
+</ul>
+
+<h2>UAB payment package</h2>
+<p><a href="https://github.com/psone-phyo/uab-payment">github.com/psone-phyo/uab-payment</a></p>
+<ul>
+<li>Integrates UAB TransactEase v1.7: builds the signed payment form, logs in with a token and checks transaction status.</li>
+<li>Verifies the signatures on payment callbacks and redirects using a constant-time comparison, so forged callbacks are rejected.</li>
 </ul>`,
-  },
-  {
-    slug: "axion",
-    title: "Axion",
-    summary:
-      "An admin dashboard for managing customers, subscription periods and payments for digital services.",
-    techStack: ["Laravel 12", "Filament 4", "MySQL"],
-    repoUrl: "https://github.com/psone-phyo/axion",
-    featured: false,
-    content: `
-<p>A lightweight admin dashboard for running digital subscription services such as VPNs. It keeps customer records, subscription periods and payment tracking in one place.</p>`,
   },
 ];
 
