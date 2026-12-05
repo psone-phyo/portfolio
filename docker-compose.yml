@@ -1,5 +1,12 @@
 # Run on the VPS:  docker compose up -d --build
 # Needs a `.env.local` file next to this file (copy from .env.example).
+#
+# Default: the VPS already runs nginx on ports 80/443, so only the app starts.
+# It listens on 127.0.0.1:3001: reachable by the host's nginx, not from the
+# internet. See deploy/nginx/pyaesone-phyo.com.conf.
+#
+# On a fresh server with nothing on 80/443, Caddy can do HTTPS instead:
+#   docker compose --profile caddy up -d --build
 services:
   app:
     build:
@@ -8,10 +15,14 @@ services:
         - dotenv
     env_file: .env.local # runtime environment variables
     restart: unless-stopped
-    expose:
-      - "3000" # reachable by Caddy only, not published to the internet
+    ports:
+      - "127.0.0.1:3001:3000" # localhost only; nginx proxies to it
+    labels:
+      # Built locally, not pulled from a registry: Watchtower must leave it alone.
+      - com.centurylinklabs.watchtower.enable=false
 
   caddy:
+    profiles: ["caddy"]
     image: caddy:2
     restart: unless-stopped
     ports:

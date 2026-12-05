@@ -23,11 +23,15 @@ npm run dev
 | `npm run lint` / `npm run typecheck` | Code quality checks |
 | `npm run db:generate` / `db:migrate` / `db:studio` | Drizzle migrations and data browser |
 
-## Deploy (VPS + Docker + Caddy)
+## Deploy (VPS + Docker)
 
 ```bash
 cp .env.example .env.local    # production values, NEXT_PUBLIC_SITE_URL=https://your-domain
-docker compose up -d --build
+docker compose up -d --build  # app on 127.0.0.1:3001
 ```
 
-Caddy gets HTTPS certificates automatically. Point your domain's DNS at the server.
+**Behind an existing nginx (default):** install `deploy/nginx/pyaesone-phyo.com.conf`
+as an nginx site and run certbot (steps are in that file's header).
+
+**Fresh server, nothing on 80/443:** `docker compose --profile caddy up -d --build`
+starts Caddy too, which gets HTTPS certificates automatically.
