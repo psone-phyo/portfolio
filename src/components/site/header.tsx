@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -18,13 +18,16 @@ const LINKS = [
   This is a Client Component ('use client') because it needs two browser-only
   things: usePathname() to highlight the current page, and useState for the
   mobile menu. Everything else in the layout stays a Server Component.
+
+  Why the <Suspense> around the links? With Cache Components, Next.js
+  prerenders pages ahead of time. On routes like /projects/[slug] the URL is
+  only known when someone visits, so usePathname() has to wait. Only the links
+  read the URL, so only they sit inside <Suspense>: the rest of the header is
+  prerendered, and the fallback (the same links with nothing highlighted) is
+  swapped for the highlighted version once the URL is known.
 */
 export function SiteHeader() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
@@ -34,19 +37,9 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden gap-1 md:flex">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={isActive(l.href) ? "page" : undefined}
-              className={cn(
-                "rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-foreground",
-                isActive(l.href) && "bg-surface text-foreground",
-              )}
-            >
-              {l.label}
-            </Link>
-          ))}
+          <Suspense fallback={<NavLinks variant="desktop" pathname={null} />}>
+            <CurrentNavLinks variant="desktop" />
+          </Suspense>
         </nav>
 
         <button
@@ -64,24 +57,50 @@ export function SiteHeader() {
       {open && (
         <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border/60 px-6 py-3 md:hidden">
           <ul className="flex flex-col gap-1">
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={isActive(l.href) ? "page" : undefined}
-                  className={cn(
-                    "block rounded-md px-3 py-2 text-sm text-muted hover:text-foreground",
-                    isActive(l.href) && "bg-surface text-foreground",
-                  )}
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
+            <Suspense fallback={<NavLinks variant="mobile" pathname={null} />}>
+              <CurrentNavLinks variant="mobile" onNavigate={() => setOpen(false)} />
+            </Suspense>
           </ul>
         </nav>
       )}
     </header>
   );
+}
+
+type NavLinksProps = {
+  variant: "desktop" | "mobile";
+  onNavigate?: () => void;
+};
+
+/** Reads the current URL. Must be rendered inside <Suspense>. */
+function CurrentNavLinks(props: NavLinksProps) {
+  const pathname = usePathname();
+  return <NavLinks {...props} pathname={pathname} />;
+}
+
+/** The links themselves. pathname = null means "unknown yet": highlight nothing. */
+function NavLinks({ variant, pathname, onNavigate }: NavLinksProps & { pathname: string | null }) {
+  const isActive = (href: string) =>
+    pathname !== null && (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  return LINKS.map((l) => {
+    const active = isActive(l.href);
+    const link = (
+      <Link
+        key={l.href}
+        href={l.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          variant === "desktop"
+            ? "rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-foreground"
+            : "block rounded-md px-3 py-2 text-sm text-muted hover:text-foreground",
+          active && "bg-surface text-foreground",
+        )}
+      >
+        {l.label}
+      </Link>
+    );
+    return variant === "mobile" ? <li key={l.href}>{link}</li> : link;
+  });
 }
