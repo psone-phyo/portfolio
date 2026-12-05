@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Logo } from "./logo";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -32,8 +33,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
-        <Link href="/" className="font-mono text-sm font-semibold text-accent-glow">
-          &gt;_ pyaesone
+        <Link href="/" aria-label="Pyae Sone Phyo, home" className="rounded-sm p-1 -m-1">
+          <Logo className="h-7 w-auto" />
         </Link>
 
         <nav aria-label="Main" className="hidden gap-1 md:flex">

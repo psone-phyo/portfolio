@@ -50,9 +50,15 @@ body {
 .rich img { border-radius: 8px; max-width: 100%; height: auto; }
 .rich hr { border-color: var(--border); }
 
+/* Logo cursor blinks like a terminal: fully on, then fully off (no fade) */
+.logo-cursor { animation: logo-blink 1.1s steps(1, end) infinite; }
+@keyframes logo-blink { 50% { opacity: 0; } }
+
 /* Respect users who ask the OS to reduce motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  /* An infinite animation squeezed to 0.01ms would flicker: stop the blink instead */
+  .logo-cursor { animation: none !important; }
 }
 
 ::selection {
