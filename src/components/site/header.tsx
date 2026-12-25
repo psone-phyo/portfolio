@@ -65,7 +65,7 @@ export function SiteHeader({ name, resumeUrl, hasPosts }: HeaderProps) {
         </nav>
 
         {resumeUrl ? (
-          <div className="header-resume ml-auto md:ml-6">
+          <div className="header-resume">
             <Key href={resumeUrl} label="Resume" icon="resume" look="solid" className="key-small" />
           </div>
         ) : null}
