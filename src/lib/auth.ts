@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,6 +28,9 @@ export function isAdminUser(user: User): boolean {
 
 /** Returns the admin user, or null. Memoized for the duration of one request. */
 export const getAdmin = cache(async (): Promise<User | null> => {
+  // Supabase compares the session's expiry with the current time. Next.js only
+  // allows reading the clock at request time, so wait for a real request first.
+  await connection();
   const supabase = await createClient();
   // getUser() asks Supabase's server to validate the token every time.
   const { data, error } = await supabase.auth.getUser();
