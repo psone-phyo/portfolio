@@ -131,8 +131,7 @@ body {
   .neon-always::after, .neon-panel:is([data-lit], :has(h3 a:focus-visible))::after { opacity: 0.4; }
 
   /* A project, post or job: one wide panel. Its right column still lines up with the rest of the page. */
-  .neon-row { padding: 1.5rem 1.25rem; }
-  .neon-row { transition: box-shadow 0.25s; }
+  .neon-row { padding: 1.5rem 1.25rem; transition: box-shadow 0.25s; }
   .neon-row h3 { transition: text-shadow 0.3s; }
   .neon-row:has(h3 a:focus-visible) h3 { text-shadow: 0 0 0.5em var(--accent); }
   @media (min-width: 64rem) {
