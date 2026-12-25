@@ -7,16 +7,14 @@ import { Key } from "./key";
 export async function HireBand() {
   const profile = await getProfile();
   return (
-    <section aria-labelledby="hire" className="on-blue mt-28 sm:mt-40">
-      <div className="wrap py-16 sm:py-24">
-        <h2 id="hire" className="sign text-[clamp(2.5rem,8.4vw,6.75rem)]">
-          Hiring?
-          <br />
-          Email me.
+    <section aria-labelledby="hire" className="on-blue mt-20 sm:mt-28">
+      <div className="wrap py-14 sm:py-20">
+        <h2 id="hire" className="sign text-[clamp(2.25rem,6vw,4.5rem)]">
+          Hiring? Email me.
         </h2>
         <a
           href={`mailto:${CONTACT.email}`}
-          className="mt-10 block w-fit text-[clamp(1.25rem,2.9vw,2.125rem)] font-semibold underline decoration-2 underline-offset-[0.22em] hover:decoration-4 sm:mt-14"
+          className="mt-6 block w-fit text-[clamp(1.25rem,2.9vw,2.125rem)] font-semibold underline decoration-2 underline-offset-[0.22em] hover:decoration-4 sm:mt-8"
         >
           {CONTACT.email}
         </a>

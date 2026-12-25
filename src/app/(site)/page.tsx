@@ -6,7 +6,7 @@ import { Key } from "@/components/site/key";
 import { PostRow } from "@/components/site/post-row";
 import { ProjectRow } from "@/components/site/project-row";
 import { Section } from "@/components/site/section";
-import { SkillBoard } from "@/components/site/skill-board";
+import { SkillList } from "@/components/site/skill-list";
 import { groupSkills } from "@/lib/skills";
 import { paragraphs, splitBullets } from "@/lib/text";
 import { getExperiences, getLatestPosts, getProfile, getPublishedProjects, getSkills } from "@/lib/queries/public";
@@ -21,8 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /*
-  Ordered for someone deciding in a minute whether to call me: who, where and
-  when (hero), proof from a real job, projects, skills, and how to reach me.
+  Ordered for someone deciding in a minute whether to call me: who I am and how
+  to reach me (hero), proof from a real job, projects, skills, and the contact details again.
 */
 export default async function Home() {
   // All cached ('use cache'), so they're part of the static shell.
@@ -71,8 +71,8 @@ export default async function Home() {
       )}
 
       {skills.length > 0 && (
-        <Section id="skills" title="Skills" note="Pick a bright one to see where I used it.">
-          <SkillBoard groups={groupSkills(skills, projects, experiences)} />
+        <Section id="skills" title="Skills">
+          <SkillList groups={groupSkills(skills)} />
         </Section>
       )}
 

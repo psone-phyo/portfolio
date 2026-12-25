@@ -19,7 +19,7 @@ export function ProjectRow({ project: p }: { project: ProjectSummary }) {
     <article className="wipe-row timetable py-7 sm:py-9">
       <div className="lg:pr-10">
         <ViewTransition name={`project-${p.slug}`} share="morph" default="none">
-          <h3 className="sign w-fit text-[clamp(1.5rem,3vw,2.375rem)] leading-[1.06]">
+          <h3 className="sign w-fit text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.1]">
             <Link href={`/projects/${p.slug}`} prefetch className="after:absolute after:inset-0 focus-visible:outline-none">
               {p.title}
             </Link>

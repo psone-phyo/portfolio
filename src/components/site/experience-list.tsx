@@ -12,7 +12,7 @@ export function ExperienceList({ items, maxBullets = Infinity }: { items: Experi
         return (
           <li key={job.id} className="timetable">
             <div className="lg:pr-10">
-              <h3 className="sign text-[clamp(1.5rem,3vw,2.375rem)] leading-[1.06]">{job.role}</h3>
+              <h3 className="sign text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.1]">{job.role}</h3>
               <p className="mt-3 text-lg">{job.company}</p>
               <p className="text-muted">
                 {formatDate(job.startDate, false)} to{" "}

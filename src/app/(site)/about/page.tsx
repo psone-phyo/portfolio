@@ -5,10 +5,10 @@ import { ExperienceList } from "@/components/site/experience-list";
 import { HireBand } from "@/components/site/hire-band";
 import { PageTitle } from "@/components/site/page-title";
 import { Section } from "@/components/site/section";
-import { SkillBoard } from "@/components/site/skill-board";
+import { SkillList } from "@/components/site/skill-list";
 import { groupSkills } from "@/lib/skills";
 import { paragraphs } from "@/lib/text";
-import { getExperiences, getProfile, getPublishedProjects, getSkills } from "@/lib/queries/public";
+import { getExperiences, getProfile, getSkills } from "@/lib/queries/public";
 
 export const metadata: Metadata = {
   title: "About",
@@ -16,11 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [profile, skills, experiences, projects] = await Promise.all([
+  const [profile, skills, experiences] = await Promise.all([
     getProfile(),
     getSkills(),
     getExperiences(),
-    getPublishedProjects(),
   ]);
   const [lead, ...rest] = paragraphs(profile?.bio);
 
@@ -60,8 +59,8 @@ export default async function AboutPage() {
       )}
 
       {skills.length > 0 && (
-        <Section id="skills" title="Skills" note="Pick a bright one to see where I used it.">
-          <SkillBoard groups={groupSkills(skills, projects, experiences)} />
+        <Section id="skills" title="Skills">
+          <SkillList groups={groupSkills(skills)} />
         </Section>
       )}
 

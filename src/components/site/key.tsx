@@ -43,17 +43,14 @@ export function KeyFaces({ label, icon, trailingIcon }: FaceProps) {
 export function Key({
   href,
   look,
-  flap,
   className,
   ...face
 }: FaceProps & {
   href: string;
   look?: KeyLook;
-  /** Message for the hero's flap board while this key is hovered or focused. */
-  flap?: string;
   className?: string;
 }) {
-  const props = { className: keyClass(look, className), "data-flap": flap };
+  const props = { className: keyClass(look, className) };
   if (href.startsWith("/")) {
     return (
       <Link href={href} {...props}>
