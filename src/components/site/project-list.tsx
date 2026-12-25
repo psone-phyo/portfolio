@@ -44,7 +44,7 @@ export function ProjectList({
         {tech ? `${shown.length} projects with ${tech}` : ""}
       </p>
       <MotionConfig reducedMotion="user" transition={{ duration: 0.28, ease: [0.3, 0.9, 0.3, 1] }}>
-        <ul className="border-b border-border">
+        <ul className="space-y-3">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((p) => (
               <motion.li
@@ -53,7 +53,6 @@ export function ProjectList({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                className="border-t border-border"
               >
                 <ProjectRow project={p} />
               </motion.li>

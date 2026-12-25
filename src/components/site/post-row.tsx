@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/utils";
 /** One blog post as a full-width row; same behaviour as ProjectRow. */
 export function PostRow({ post }: { post: PostWithTags }) {
   return (
-    <article className="wipe-row timetable py-7">
+    <article className="neon-panel neon-row timetable">
       <p className="text-muted lg:pt-1.5">
         {post.publishedAt ? formatDate(post.publishedAt) : "Draft"}
         <span className="lg:block"> {post.readingMinutes} min read</span>

@@ -1,10 +1,9 @@
 import type { SkillGroup } from "@/lib/skills";
-import { Neon } from "./neon";
 
 /** Skills in one panel per category. The neon is decoration: every word is readable without it. */
 export function SkillList({ groups }: { groups: SkillGroup[] }) {
   return (
-    <Neon className="neon">
+    <div className="neon-grid">
       {groups.map((g) => (
         <section key={g.category} className="neon-panel">
           <h3 className="px-2.5 text-muted">{g.category}</h3>
@@ -17,6 +16,6 @@ export function SkillList({ groups }: { groups: SkillGroup[] }) {
           </ul>
         </section>
       ))}
-    </Neon>
+    </div>
   );
 }

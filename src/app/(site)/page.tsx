@@ -60,9 +60,9 @@ export default async function Home() {
             ) : null
           }
         >
-          <ul className="border-b border-border">
+          <ul className="space-y-3">
             {featured.map((p) => (
-              <li key={p.id} className="border-t border-border">
+              <li key={p.id}>
                 <ProjectRow project={p} />
               </li>
             ))}
@@ -78,9 +78,9 @@ export default async function Home() {
 
       {posts.length > 0 && (
         <Section id="writing" title="Writing" action={<Key href="/blog" label="All posts" trailingIcon="arrow" />}>
-          <ul className="border-b border-border">
+          <ul className="space-y-3">
             {posts.map((p) => (
-              <li key={p.id} className="border-t border-border">
+              <li key={p.id}>
                 <PostRow post={p} />
               </li>
             ))}

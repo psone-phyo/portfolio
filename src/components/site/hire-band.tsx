@@ -6,9 +6,9 @@ import { Key } from "./key";
 /** Closes most pages: whoever read this far should not have to look for the next step. */
 export function HireBand() {
   return (
-    <section aria-labelledby="hire" className="on-blue mt-20 sm:mt-28">
-      <div className="wrap py-14 sm:py-20">
-        <h2 id="hire" className="sign text-[clamp(2.25rem,6vw,4.5rem)]">
+    <section aria-labelledby="hire" className="wrap mb-10 mt-20 sm:mb-16 sm:mt-28">
+      <div className="neon-panel neon-always px-5 py-12 sm:px-12 sm:py-16">
+        <h2 id="hire" className="sign neon-text text-[clamp(2.25rem,6vw,4.5rem)]">
           Hiring? Email me.
         </h2>
         <ContactArea>
@@ -19,9 +19,9 @@ export function HireBand() {
             {CONTACT.email}
           </a>
           <div className="keys mt-7">
-            <CopyEmail look="ink" />
-            <Key href={CONTACT.linkedin} label="LinkedIn" icon="linkedin" look="ink" />
-            <Key href={CONTACT.github} label="GitHub" icon="github" look="ink" />
+            <CopyEmail look="solid" />
+            <Key href={CONTACT.linkedin} label="LinkedIn" icon="linkedin" />
+            <Key href={CONTACT.github} label="GitHub" icon="github" />
           </div>
         </ContactArea>
       </div>

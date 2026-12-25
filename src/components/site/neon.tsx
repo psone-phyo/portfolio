@@ -1,47 +1,63 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 /**
- * Lights up the borders of the `.neon-panel` elements inside it. With a mouse
- * the light follows the pointer: this writes its position to `--mx` and `--my`
- * of every panel and CSS draws the glow. On touch screens there is no pointer
- * to follow, so the panel in the middle of the screen is lit while scrolling.
+ * One light for the whole site. With a mouse it follows the pointer: this
+ * writes the pointer's position to `--mx` and `--my` of every `.neon-panel`,
+ * and CSS lights the borders nearby. Touch screens have no pointer to follow,
+ * so there the panel in the middle of the screen is lit while scrolling.
+ *
+ * Panels are looked up on every frame, not once: pages and filters change them.
  */
-export function Neon(props: React.ComponentProps<"div">) {
-  const ref = useRef<HTMLDivElement>(null);
-
+export function NeonLight() {
   useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    const panels = [...root.querySelectorAll<HTMLElement>(".neon-panel")];
-
-    if (!window.matchMedia("(hover: hover)").matches) {
-      const observer = new IntersectionObserver(
-        (entries) => entries.forEach((e) => e.target.toggleAttribute("data-lit", e.isIntersecting)),
-        { rootMargin: "-45% 0px -54% 0px" }, // a thin line across the middle
-      );
-      panels.forEach((p) => observer.observe(p));
-      return () => observer.disconnect();
-    }
-
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    let pointer: { x: number; y: number } | null = null;
     let frame = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const boxes = panels.map((p) => p.getBoundingClientRect()); // read everything first, then write
-        panels.forEach((p, i) => {
-          p.style.setProperty("--mx", `${e.clientX - boxes[i].left}px`);
-          p.style.setProperty("--my", `${e.clientY - boxes[i].top}px`);
-        });
+
+    const draw = () => {
+      frame = 0;
+      const panels = [...document.querySelectorAll<HTMLElement>(".neon-panel")];
+      const boxes = panels.map((p) => p.getBoundingClientRect()); // read everything first, then write
+      const middle = window.innerHeight / 2;
+      panels.forEach((p, i) => {
+        const box = boxes[i];
+        if (!canHover) {
+          p.toggleAttribute("data-lit", box.top <= middle && box.bottom > middle);
+        } else if (pointer) {
+          p.style.setProperty("--mx", `${pointer.x - box.left}px`);
+          p.style.setProperty("--my", `${pointer.y - box.top}px`);
+        } else {
+          p.style.removeProperty("--mx");
+          p.style.removeProperty("--my");
+        }
       });
     };
-    root.addEventListener("pointermove", onMove);
+    const schedule = () => {
+      frame ||= requestAnimationFrame(draw);
+    };
+    const onMove = (e: PointerEvent) => {
+      pointer = { x: e.clientX, y: e.clientY };
+      schedule();
+    };
+    const onLeave = () => {
+      pointer = null;
+      schedule();
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    if (canHover) {
+      window.addEventListener("pointermove", onMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onLeave);
+    }
     return () => {
       cancelAnimationFrame(frame);
-      root.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
-  return <div ref={ref} {...props} />;
+  return null;
 }

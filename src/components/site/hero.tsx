@@ -24,7 +24,7 @@ export function Hero({ profile }: { profile: Profile | null }) {
             <Image src={photo} alt={`Portrait of ${name}`} fill sizes="(min-width: 1024px) 15rem, 10rem" className="object-cover object-top" priority />
           </div>
         ) : null}
-        <h1 className="sign flex-1 text-[clamp(2.25rem,8.2vw,6.5rem)]">{name}</h1>
+        <h1 className="sign neon-text neon-start flex-1 text-[clamp(2.25rem,8.2vw,6.5rem)]">{name}</h1>
       </div>
 
       <div className="mt-5 timetable gap-y-10 sm:mt-8 lg:mt-12">

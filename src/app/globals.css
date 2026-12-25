@@ -88,13 +88,18 @@ body {
     .hero-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
+  /* --------------------------------------------------------------- neon
+     Borders, buttons and signs glow. Reading text never does. */
+  .neon-text { color: #f1f6ff; text-shadow: 0 0 0.05em rgb(147 197 253 / 0.7), 0 0 0.22em rgb(59 130 246 / 0.65), 0 0 0.6em rgb(59 130 246 / 0.4); }
+  .neon-start { animation: neon-on 0.45s 0.15s steps(1, end); } /* my name switches on like a sign */
+
   /* ------------------------------------------------------- neon panels
      The light around the pointer is a radial gradient at --mx/--my (set by
      components/site/neon.tsx), cut down to a thin ring by a mask. */
-  .neon { display: grid; gap: 0.75rem; }
+  .neon-grid { display: grid; gap: 0.75rem; }
   @media (min-width: 48rem) {
-    .neon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .neon-panel:first-child:nth-last-child(odd) { grid-column: 1 / -1; } /* odd number: the first takes a full line */
+    .neon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .neon-grid > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } /* odd number: the first takes a full line */
   }
   .neon-panel {
     --light: radial-gradient(20rem circle at var(--mx, -30rem) var(--my, -30rem), #bfdbfe, var(--accent-glow) 25%, var(--accent) 50%, transparent);
@@ -121,15 +126,26 @@ body {
     padding: 0;
     mask: linear-gradient(90deg, var(--fade)), linear-gradient(var(--fade));
   }
-  .neon-panel[data-lit] { --light: linear-gradient(120deg, var(--accent), #bfdbfe, var(--accent)); }
-  .neon-panel[data-lit]::before { opacity: 1; }
-  .neon-panel[data-lit]::after { opacity: 0.4; }
+  .neon-always, .neon-panel:is([data-lit], :has(h3 a:focus-visible)) { --light: linear-gradient(120deg, var(--accent), #bfdbfe, var(--accent)); }
+  .neon-always::before, .neon-panel:is([data-lit], :has(h3 a:focus-visible))::before { opacity: 1; }
+  .neon-always::after, .neon-panel:is([data-lit], :has(h3 a:focus-visible))::after { opacity: 0.4; }
+
+  /* A project, post or job: one wide panel. Its right column still lines up with the rest of the page. */
+  .neon-row { padding: 1.5rem 1.25rem; }
+  .neon-row { transition: box-shadow 0.25s; }
+  .neon-row h3 { transition: text-shadow 0.3s; }
+  .neon-row:has(h3 a:focus-visible) h3 { text-shadow: 0 0 0.5em var(--accent); }
+  @media (min-width: 64rem) {
+    .neon-row { --lead: 28rem; padding: 2rem; }
+  }
   /* Each skill is a small sign. It lights at once and cools down slowly, so a
      moving pointer leaves a trail. */
   .neon-skill { padding: 0.25rem 0.625rem; border-radius: 0.375rem; cursor: default; transition: box-shadow 0.9s, text-shadow 0.9s, color 0.9s; }
   @media (hover: hover) {
-    .neon:hover .neon-panel::before { opacity: 1; }
-    .neon:hover .neon-panel::after { opacity: 0.4; }
+    .neon-panel::before { opacity: 1; } /* dark until the pointer comes near: --mx starts far away */
+    .neon-panel::after { opacity: 0.4; }
+    .neon-row:has(h3 a):hover { box-shadow: inset 0 0 0 1px var(--accent), 0 0 1.5rem rgb(59 130 246 / 0.22); } /* the whole box is one link */
+    .neon-row:has(h3 a):hover h3 { text-shadow: 0 0 0.5em var(--accent); }
     .neon-skill:hover { animation: neon-on 0.28s steps(1, end); }
   }
   @keyframes neon-on { 20% { opacity: 0.4; } 40% { opacity: 1; } 60% { opacity: 0.6; } 80% { opacity: 1; } }
@@ -158,11 +174,15 @@ body {
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
-    transition: translate 0.12s;
+    transition: translate 0.12s, box-shadow 0.25s;
   }
   .key-solid { --key: var(--accent); --key-ink: #0a0e17; --back: #e6edf7; --back-ink: #0a0e17; }
+  .key-solid { box-shadow: 0 0 1.125rem rgb(59 130 246 / 0.4); }
+  .key:is(:focus-visible, :active) { box-shadow: 0 0 0 1px var(--accent-glow), 0 0 1.5rem rgb(59 130 246 / 0.7); }
+  @media (hover: hover) {
+    .key:hover { box-shadow: 0 0 0 1px var(--accent-glow), 0 0 1.5rem rgb(59 130 246 / 0.7); }
+  }
   .key-plain { --key: var(--raised); --key-ink: #e6edf7; --back: var(--accent); --back-ink: #0a0e17; }
-  .key-ink { --key: #0a0e17; --key-ink: #e6edf7; --back: #e6edf7; --back-ink: #0a0e17; }
   .key-face {
     display: flex;
     flex: 1;
@@ -217,6 +237,7 @@ body {
     opacity: 0;
     transform: translate(var(--x), var(--y));
     background: var(--accent);
+    box-shadow: 0 0 0.875rem rgb(59 130 246 / 0.65);
     transition: transform 0.28s cubic-bezier(0.3, 0.9, 0.3, 1), width 0.28s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.15s;
     pointer-events: none;
   }
@@ -246,10 +267,13 @@ body {
   }
   .menu-drop { animation: menu-drop 0.22s cubic-bezier(0.3, 0.9, 0.3, 1); transform-origin: 50% 0; }
   @keyframes menu-drop { from { opacity: 0; translate: 0 -0.75rem; } }
-  .contact-link svg { transition: translate 0.15s; }
+  .contact-link svg { transition: translate 0.15s, filter 0.2s; }
   @media (hover: hover) {
-    .contact-link:hover svg { translate: 0 -2px; }
+    .contact-link:hover svg { translate: 0 -2px; filter: drop-shadow(0 0 5px var(--accent)); }
   }
+
+  #content :is(input, textarea) { transition: box-shadow 0.2s; }
+  #content :is(input, textarea):focus-visible { box-shadow: 0 0 1.25rem rgb(59 130 246 / 0.5); }
 
   /* ------------------------------------------------ solid blue surfaces
      Swapping the tokens flips every text colour inside, so the same
@@ -262,27 +286,6 @@ body {
     background: var(--accent);
     color: var(--foreground);
   }
-
-  /* --------------------------------------- rows that fill up with blue */
-  .wipe-row { position: relative; isolation: isolate; color: var(--foreground); }
-  .wipe-row :is(a, p, h3) { transition: color 0.18s; }
-  .wipe-row::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -1px -1.25rem;
-    background: var(--accent);
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
-    transition: transform 0.26s cubic-bezier(0.3, 0.9, 0.3, 1);
-  }
-  .wipe-row:has(h3 a:focus-visible) { --foreground: #0a0e17; --muted: #0a0e17; }
-  .wipe-row:has(h3 a:focus-visible)::before { transform: none; }
-  @media (hover: hover) {
-    .wipe-row:hover { --foreground: #0a0e17; --muted: #0a0e17; }
-    .wipe-row:hover::before { transform: none; }
-  }
-
 }
 
 /* Styles for rich-text content (blog posts, project write-ups) */

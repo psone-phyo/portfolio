@@ -3,8 +3,8 @@ import type { IconName } from "@/lib/pixels";
 import { cn } from "@/lib/utils";
 import { PixelIcon } from "./pixel-icon";
 
-/** solid = the main action, plain = everything else, ink = on a blue background. */
-export type KeyLook = "solid" | "plain" | "ink";
+/** solid = the main action, plain = everything else. */
+export type KeyLook = "solid" | "plain";
 
 export function keyClass(look: KeyLook = "plain", className?: string) {
   return cn("key", `key-${look}`, className);

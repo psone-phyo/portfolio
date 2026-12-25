@@ -1,6 +1,7 @@
 import { getLatestPosts, getProfile } from "@/lib/queries/public";
 import { SiteFooter } from "./footer";
 import { SiteHeader } from "./header";
+import { NeonLight } from "./neon";
 
 /** Header, main area and footer of every public page. Both queries are cached, so this stays static. */
 export async function SiteShell({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       <main id="content" className="flex-1">
         {children}
       </main>
+      <NeonLight />
       <SiteFooter name={name} hasPosts={hasPosts} />
     </>
   );

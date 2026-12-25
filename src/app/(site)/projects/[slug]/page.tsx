@@ -63,7 +63,7 @@ async function ProjectContent({ params }: Pick<PageProps<"/projects/[slug]">, "p
 
         <header>
           <ViewTransition name={`project-${project.slug}`} share="morph" default="none">
-            <h1 className="sign w-fit text-[clamp(2.125rem,6.2vw,5rem)]">{project.title}</h1>
+            <h1 className="sign neon-text w-fit text-[clamp(2.125rem,6.2vw,5rem)]">{project.title}</h1>
           </ViewTransition>
           <p className="mt-6 max-w-3xl text-pretty text-[clamp(1.125rem,1.9vw,1.5rem)] leading-normal">{project.summary}</p>
           {project.liveUrl || project.repoUrl ? (
@@ -114,9 +114,7 @@ async function ProjectContent({ params }: Pick<PageProps<"/projects/[slug]">, "p
       {next && next.id !== project.id ? (
         <section aria-labelledby="next" className="wrap mt-24 sm:mt-32">
           <h2 id="next" className="mb-3 text-lg text-muted">Next project</h2>
-          <div className="border-y border-border">
-            <ProjectRow project={next} />
-          </div>
+          <ProjectRow project={next} />
         </section>
       ) : null}
       <HireBand />

@@ -16,7 +16,7 @@ export type ProjectSummary = Pick<Project, "id" | "slug" | "title" | "summary" |
  */
 export function ProjectRow({ project: p }: { project: ProjectSummary }) {
   return (
-    <article className="wipe-row timetable py-7 sm:py-9">
+    <article className="neon-panel neon-row timetable">
       <div className="lg:pr-10">
         <ViewTransition name={`project-${p.slug}`} share="morph" default="none">
           <h3 className="sign w-fit text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.1]">

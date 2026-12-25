@@ -6,11 +6,11 @@ import { Emphasis } from "./emphasis";
 /** Jobs, newest first. `maxBullets` keeps the home page short; About shows everything. */
 export function ExperienceList({ items, maxBullets = Infinity }: { items: Experience[]; maxBullets?: number }) {
   return (
-    <ol className="space-y-16 border-t border-border pt-7 sm:pt-9">
+    <ol className="space-y-3">
       {items.map((job) => {
         const { intro, bullets } = splitBullets(job.description);
         return (
-          <li key={job.id} className="timetable">
+          <li key={job.id} className="neon-panel neon-row timetable">
             <div className="lg:pr-10">
               <h3 className="sign text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.1]">{job.role}</h3>
               <p className="mt-3 text-lg">{job.company}</p>
@@ -28,7 +28,7 @@ export function ExperienceList({ items, maxBullets = Infinity }: { items: Experi
               {bullets.length > 0 && (
                 <ul>
                   {bullets.slice(0, maxBullets).map((line) => (
-                    <li key={line} className="border-t border-border py-4">
+                    <li key={line} className="border-t border-border py-4 last:pb-0">
                       <Emphasis text={line} />
                     </li>
                   ))}

@@ -83,9 +83,9 @@ async function PostList({ searchParams }: Pick<PageProps<"/blog">, "searchParams
       ) : (
         <>
           <h2 className="sr-only">Posts</h2>
-          <ul className="border-b border-border">
+          <ul className="space-y-3">
             {posts.map((p) => (
-              <li key={p.id} className="border-t border-border">
+              <li key={p.id}>
                 <PostRow post={p} />
               </li>
             ))}
