@@ -9,6 +9,8 @@ export type ActionState = {
   ok?: boolean;
   error?: string;
   fieldErrors?: Record<string, string[] | undefined>;
+  /** What was typed, sent back with an error: React empties a form once its action has run. */
+  typed?: Record<string, string>;
 };
 
 export function fromZod(error: z.ZodError): ActionState {
