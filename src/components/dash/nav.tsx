@@ -25,7 +25,7 @@ export function DashNav({ unread }: { unread: number }) {
   return (
     <aside className="border-b border-border bg-surface md:min-h-screen md:w-56 md:shrink-0 md:border-b-0 md:border-r">
       <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto p-3 md:flex-col md:overflow-visible">
-        <p className="hidden px-3 pb-2 pt-1 font-mono text-xs text-accent md:block">$ dashboard</p>
+        <p className="hidden px-3 pb-2 pt-1 text-sm font-semibold md:block">Dashboard</p>
         {ITEMS.map(({ href, label, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (
@@ -41,7 +41,7 @@ export function DashNav({ unread }: { unread: number }) {
               <Icon size={16} />
               {label}
               {href.endsWith("messages") && unread > 0 ? (
-                <span className="ml-auto rounded-full bg-accent px-1.5 text-xs text-white">{unread}</span>
+                <span className="ml-auto rounded-full bg-accent px-1.5 text-xs text-background">{unread}</span>
               ) : null}
             </Link>
           );

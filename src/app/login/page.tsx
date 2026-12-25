@@ -18,8 +18,7 @@ export default function LoginPage(props: PageProps<"/login">) {
   return (
     <main className="flex flex-1 items-center justify-center px-6">
       <Card className="w-full max-w-sm text-center">
-        <p className="font-mono text-sm text-accent">$ sudo login</p>
-        <h1 className="mt-2 text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="mt-1 text-sm text-muted">Owner access only.</p>
 
         {/* searchParams is request data, so it must sit behind Suspense */}

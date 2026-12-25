@@ -10,57 +10,369 @@
   --background: #0a0e17; /* near-black with a blue tint */
   --foreground: #e6edf7;
   --surface: #111827; /* cards, panels */
+  --raised: #1a2437; /* flaps and keys: things that move or can be pressed */
   --border: #1f2a3d;
   --muted: #8b9bb4; /* secondary text */
   --accent: #3b82f6; /* tech blue */
-  --accent-glow: #60a5fa; /* lighter blue for hovers and highlights */
+  --accent-glow: #60a5fa; /* lighter blue for text and highlights on dark */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-border: var(--border);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-glow: var(--accent-glow);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* code only */
 }
+
+/*
+  --flap is the height of one letter on the hero board. --lead is the width of
+  that board plus its gap: on wide screens every list on the site starts its
+  second column there, so the page reads like one timetable.
+*/
+:root { --flap: min(calc((100vw - 2.5rem) / 3.605), 15.5svh); }
+@media (min-width: 64rem) {
+  :root {
+    --flap: clamp(5.5rem, min(10.6vw, 17.5svh), 9.5rem);
+    --lead: calc(var(--flap) * 3.605 + 3rem);
+  }
+  /* A portrait in the hero needs room: smaller flaps, and the column line moves with them */
+  :root:has(.has-photo) { --flap: clamp(5.5rem, min(9.2vw, 17.5svh), 8.25rem); }
+}
+/* Whole, even pixels, so the gap across the letters is equally thin on every row */
+@supports (width: round(down, 3px, 2px)) {
+  .flap-row { --flap-size: round(down, var(--flap), 2px); }
+}
+
+html { scroll-padding-top: 6rem; } /* anchors stop below the sticky header */
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+:focus-visible { outline: 2px solid var(--accent-glow); outline-offset: 3px; }
+
+/* Page gutter and maximum width, shared by every section */
+@utility wrap {
+  width: min(100% - 2.5rem, 77rem);
+  margin-inline: auto;
+}
+
+/* One line of the timetable: name on the left, details on the right */
+@utility timetable {
+  display: grid;
+  row-gap: 0.75rem;
+  @media (min-width: 64rem) {
+    grid-template-columns: var(--lead) minmax(0, 1fr);
+  }
+}
+
+/* Title and its link share a line on wide screens. On phones the link comes
+   after the content: read first, then decide to go further. */
+@utility section-grid {
+  display: grid;
+  align-items: baseline;
+  grid-template: "title" "note" "body" "action" / minmax(0, 1fr);
+  @media (min-width: 40rem) {
+    grid-template: "title side" "body body" / minmax(0, 1fr) auto;
+  }
+}
+
+/* Wide, heavy lettering for the few words that should read from a distance.
+   Big letters carry more empty space on their left: the margin takes it back,
+   so they line up with the small text underneath. */
+@utility sign {
+  margin-left: -0.045em;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+@layer components {
+  /* ------------------------------------------------- split-flap letters
+     1em = the height of one flap, so font-size sets the size of a board.
+     Moved by lib/flaps.ts. */
+  .flap {
+    position: relative;
+    display: block;
+    width: 0.86em;
+    height: 1em;
+    perspective: 4em;
+    font-stretch: 116%;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .flap-half {
+    position: absolute;
+    inset-inline: 0;
+    height: 50%;
+    overflow: hidden;
+    color: var(--foreground);
+  }
+  .flap-half[data-tone="message"] { color: var(--accent-glow); }
+  .flap-half[data-wide] { font-stretch: 94%; }
+  .flap-half > span {
+    position: absolute;
+    inset-inline: 0;
+    height: 200%;
+    display: grid;
+    place-items: center;
+    font-size: 0.78em;
+  }
+  .flap-top { top: 0; border-radius: 0.045em 0.045em 0 0; background: #202c42; }
+  .flap-top > span { top: 0; }
+  .flap-bottom { bottom: 0; border-radius: 0 0 0.045em 0.045em; background: var(--raised); }
+  .flap-bottom > span { bottom: 0; }
+  .flap-leaf { visibility: hidden; z-index: 1; }
+  .flap-top.flap-leaf { transform-origin: 50% 100%; }
+  .flap-bottom.flap-leaf { transform-origin: 50% 0; }
+  /* the gap between the two halves, with the axle showing at both ends */
+  .flap::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% - 1px);
+    height: 2px;
+    z-index: 2;
+    background: var(--background);
+  }
+  .flap-row { display: flex; gap: 0.055em; }
+
+  .flap-clock .flap::after { top: 50%; height: 1px; }
+  .flap-clock { display: inline-flex; gap: 2px; font-size: 1.35em; font-variant-numeric: tabular-nums; }
+  .flap-clock .flap { width: 0.72em; font-stretch: 100%; font-weight: 700; }
+  .flap-colon {
+    width: 0.3em;
+    background:
+      radial-gradient(circle, var(--accent-glow) 0 0.065em, transparent 0.075em) 50% 0.12em / 100% 0.5em no-repeat,
+      radial-gradient(circle, var(--accent-glow) 0 0.065em, transparent 0.075em) 50% 0.4em / 100% 0.5em no-repeat;
+  }
+
+  /* --------------------------------------------------------------- hero */
+  .hero-grid { display: grid; }
+  .hero-board { display: contents; }
+  /* --cols is 4 for my name. Longer words get smaller flaps, never a wider board. */
+  .hero-row { font-size: calc(var(--flap-size, var(--flap)) * 4 / var(--cols, 4)); margin-bottom: 5px; }
+  .hero-row .flap { flex: 1; } /* short screens limit the height, never the width */
+  .hero-fact-1 { padding-block: 1rem; }
+  .hero-fact-2, .hero-fact-3 { border-top: 1px solid var(--border); padding-block: 0.875rem; }
+  .hero-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .hero-photo { position: relative; overflow: hidden; border-radius: 0.375rem; background: var(--raised); }
+  /* Phones: the portrait sits beside the first two facts */
+  @media (width < 64rem) {
+    .has-photo { grid-template-columns: clamp(6rem, 28vw, 7.5rem) minmax(0, 1fr); column-gap: 1.25rem; }
+    .has-photo :is(.hero-row, .hero-fact-3, .hero-keys) { grid-column: 1 / -1; }
+    .has-photo :is(.hero-fact-1, .hero-fact-2) { grid-column: 2; }
+    .has-photo .hero-photo { grid-column: 1; grid-row: 4 / span 2; min-height: 8rem; margin-block: 1rem; }
+  }
+
+  .notfound-board { width: min(100%, calc(var(--flap) * 3.605)); }
+  .back-link svg { transition: translate 0.15s; }
+  @media (hover: hover) {
+    .back-link:hover svg { translate: -4px 0; }
+  }
+
+  /* ------------------------------------------------- keys (buttons)
+     A key turns over like a flap: its top half folds down, then the lower
+     half of the back lands. Copies are clipped to one half each. */
+  .key {
+    position: relative;
+    display: inline-flex;
+    height: 3.25rem;
+    perspective: 40rem;
+    border-radius: 0.375rem;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: translate 0.12s;
+  }
+  .key-solid { --key: var(--accent); --key-ink: #0a0e17; --back: #e6edf7; --back-ink: #0a0e17; }
+  .key-plain { --key: var(--raised); --key-ink: #e6edf7; --back: var(--accent); --back-ink: #0a0e17; }
+  .key-ink { --key: #0a0e17; --key-ink: #e6edf7; --back: #e6edf7; --back-ink: #0a0e17; }
+  .key-face {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-inline: clamp(0.75rem, 4vw, 1.25rem);
+    border-radius: inherit;
+    background: var(--key);
+    color: var(--key-ink);
+  }
+  .key-copy { position: absolute; inset: 0; }
+  .key-label::before { content: attr(data-label); }
+  .key-back-top, .key-back-bottom { background: var(--back); color: var(--back-ink); }
+  .key-back-top, .key-front-top { clip-path: inset(0 0 50% 0); }
+  .key-back-top { visibility: hidden; transition: visibility 0s 0.23s; } /* or its edge shows through the middle */
+  .key-back-bottom { clip-path: inset(50% 0 0 0); transform: rotateX(90deg); transition: transform 0.1s ease-in; }
+  .key-front-top { transition: transform 0.13s ease-out 0.1s; }
+  .key:active { translate: 0 2px; }
+  .key:disabled { pointer-events: none; opacity: 0.55; }
+  .key-small { height: 2.5rem; font-size: 0.9375rem; }
+  .key-small .key-face { gap: 0.625rem; padding-inline: 0.875rem; }
+  .key-small svg { width: 1.125rem; height: 1.125rem; }
+  @media (width < 22rem) {
+    .key-small svg { display: none; } /* the word is enough on the narrowest phones */
+  }
+  /* A group of keys. On phones each line is filled up, so there are no ragged ends. */
+  .keys { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  @media (width < 40rem) {
+    .keys > .key { flex: 1; }
+  }
+
+  /* The turned-over state. Hover only where a pointer can really hover:
+     on touch screens :hover would stay stuck after a tap. */
+  .key:is(:focus-visible, :active) .key-back-top { visibility: visible; transition-delay: 0s; }
+  .key:focus-visible .key-front-top, .key:active .key-front-top { transform: rotateX(-90deg); transition: transform 0.1s ease-in; }
+  .key:focus-visible .key-back-bottom, .key:active .key-back-bottom { transform: none; transition: transform 0.13s ease-out 0.1s; }
+  @media (hover: hover) {
+    .key:hover .key-back-top { visibility: visible; transition-delay: 0s; }
+    .key:hover .key-front-top { transform: rotateX(-90deg); transition: transform 0.1s ease-in; }
+    .key:hover .key-back-bottom { transform: none; transition: transform 0.13s ease-out 0.1s; }
+  }
+
+  /* --------------------------------------------- tabs: the sliding marker
+     --x/--y/--w/--h are measured by components/site/use-slider.ts */
+  .slider { position: relative; }
+  .slider-mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--w);
+    opacity: 0;
+    transform: translate(var(--x), var(--y));
+    background: var(--accent);
+    transition: transform 0.28s cubic-bezier(0.3, 0.9, 0.3, 1), width 0.28s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.15s;
+    pointer-events: none;
+  }
+  .slider[data-marked] > .slider-mark { opacity: 1; }
+  .slider[data-jump] > .slider-mark { transition: none; }
+  .slider-bar { top: auto; bottom: -1px; height: 3px; transform: translateX(var(--x)); }
+  .slider-rail { left: -2px; width: 3px; height: var(--h); transform: translateY(var(--y)); transition: transform 0.28s cubic-bezier(0.3, 0.9, 0.3, 1), height 0.28s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.15s; }
+  .slider-block { height: var(--h); border-radius: 0.375rem; z-index: -1; }
+  .filter-tab { height: 2.75rem; padding-inline: 0.875rem; border-radius: 0.375rem; color: var(--muted); cursor: pointer; transition: color 0.15s; }
+  .filter-tab:hover { color: var(--foreground); }
+  .filter-tab[aria-pressed="true"] { color: #0a0e17; font-weight: 600; }
+  .slider:not([data-marked]) .filter-tab[aria-pressed="true"] { background: var(--accent); } /* before JavaScript runs */
+
+  /* ------------------------------------------------------------- header */
+  .site-header { view-transition-name: site-header; }
+  .identity { transition: opacity 0.2s, translate 0.25s cubic-bezier(0.3, 0.9, 0.3, 1), visibility 0.25s; }
+  .identity[data-shown="false"],
+  :root:has(#hero-contact) .identity[data-shown="unknown"] { opacity: 0; translate: 0 -0.75rem; visibility: hidden; }
+  .menu-drop { animation: menu-drop 0.22s cubic-bezier(0.3, 0.9, 0.3, 1); transform-origin: 50% 0; }
+  @keyframes menu-drop { from { opacity: 0; translate: 0 -0.75rem; } }
+  .contact-link svg { transition: translate 0.15s; }
+  @media (hover: hover) {
+    .contact-link:hover svg { translate: 0 -2px; }
+  }
+
+  /* ------------------------------------------------ solid blue surfaces
+     Swapping the tokens flips every text colour inside, so the same
+     components work on dark and on blue. */
+  .on-blue {
+    --foreground: #0a0e17;
+    --muted: #0a0e17;
+    --border: rgb(10 14 23 / 0.35);
+    --accent-glow: #0a0e17;
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
+  /* --------------------------------------- rows that fill up with blue */
+  .wipe-row { position: relative; isolation: isolate; color: var(--foreground); }
+  .wipe-row :is(a, p, h3) { transition: color 0.18s; }
+  .wipe-row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px -1.25rem;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 0.26s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .wipe-row:has(h3 a:focus-visible) { --foreground: #0a0e17; --muted: #0a0e17; }
+  .wipe-row:has(h3 a:focus-visible)::before { transform: none; }
+  @media (hover: hover) {
+    .wipe-row:hover { --foreground: #0a0e17; --muted: #0a0e17; }
+    .wipe-row:hover::before { transform: none; }
+  }
+
+  /* ------------------------------------------------------------- skills */
+  .skill { display: block; padding: 0.3rem 0.625rem; border-radius: 0.25rem; color: var(--muted); }
+  button.skill { color: var(--foreground); cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+  button.skill[aria-pressed="true"] { background: var(--accent); color: #0a0e17; }
+  .strip-turn { transform-origin: 50% 0; animation: strip-turn 0.2s ease-out; }
+  @keyframes strip-turn { from { transform: rotateX(-90deg); } }
+
+  @media (min-width: 64rem) {
+    .hero-grid { grid-template-columns: var(--lead) minmax(0, 1fr); }
+    .hero-grid.has-photo { grid-template-columns: var(--lead) minmax(0, 1fr) auto; }
+    .hero-row { grid-column: 1; margin: 0; padding-block: 0.075em; }
+    .hero-row .flap { flex: none; }
+    .hero-row:not(:first-child) { border-top: 1px solid var(--border); }
+    .hero-fact { grid-column: 2; display: flex; align-items: center; padding: 0; }
+    .hero-fact > * { flex: 1; }
+    .hero-fact-1 { grid-row: 1; }
+    .hero-fact-2 { grid-row: 2; }
+    .hero-fact-3 { grid-row: 3; }
+    .hero-photo { grid-column: 3; grid-row: 1 / span 3; width: calc(var(--flap) * 2.35); margin-left: 3rem; }
+    .hero-keys { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .hero-keys .key { height: 4.25rem; font-size: 1.125rem; }
+  }
 }
 
 /* Styles for rich-text content (blog posts, project write-ups) */
-.rich { line-height: 1.75; color: var(--foreground); }
+.rich { line-height: 1.7; color: var(--foreground); }
 .rich > * + * { margin-top: 1.1em; }
-.rich h2 { font-size: 1.5rem; font-weight: 600; margin-top: 2em; }
-.rich h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.6em; }
-.rich h4 { font-size: 1.1rem; font-weight: 600; }
+.rich h2 { font-size: 1.75rem; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.15; margin-top: 2.2em; scroll-margin-top: 6rem; }
+.rich h3 { font-size: 1.25rem; font-weight: 700; margin-top: 1.7em; }
+.rich h4 { font-size: 1.1rem; font-weight: 700; }
+.rich > :first-child { margin-top: 0; }
 .rich a { color: var(--accent-glow); text-decoration: underline; text-underline-offset: 3px; }
-.rich ul { list-style: disc; padding-left: 1.5rem; }
+.rich ul { list-style: none; padding-left: 0; }
+.rich ul > li { position: relative; padding-left: 1.4rem; }
+.rich ul > li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; background: var(--accent); }
 .rich ol { list-style: decimal; padding-left: 1.5rem; }
+.rich li + li { margin-top: 0.45em; }
 .rich blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); }
-.rich code { font-family: var(--font-geist-mono), monospace; font-size: 0.9em; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.1em 0.35em; }
-.rich pre { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow-x: auto; }
-.rich pre code { background: none; border: 0; padding: 0; }
-.rich img { border-radius: 8px; max-width: 100%; height: auto; }
+.rich code { font-family: var(--font-mono); font-size: 0.88em; background: var(--raised); border-radius: 4px; padding: 0.12em 0.4em; }
+.rich pre { background: var(--surface); border-radius: 6px; padding: 1rem; overflow-x: auto; }
+.rich pre code { background: none; padding: 0; }
+.rich img { border-radius: 6px; max-width: 100%; height: auto; }
 .rich hr { border-color: var(--border); }
 
 /* Logo cursor blinks like a terminal: fully on, then fully off (no fade) */
 .logo-cursor { animation: logo-blink 1.1s steps(1, end) infinite; }
 @keyframes logo-blink { 50% { opacity: 0; } }
 
+/* Opening a project moves its title from the list to the top of the page.
+   The header has its own name so it stays put meanwhile. */
+::view-transition { pointer-events: none; }
+::view-transition-group(.morph) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1); }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
 /* Respect users who ask the OS to reduce motion */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   /* An infinite animation squeezed to 0.01ms would flicker: stop the blink instead */
   .logo-cursor { animation: none !important; }
 }
 
-::selection {
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
-}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.on-blue ::selection { background: #0a0e17; color: #e6edf7; }

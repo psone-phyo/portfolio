@@ -61,18 +61,6 @@ export async function getPublishedProjects() {
     .orderBy(asc(projects.sortOrder), desc(projects.createdAt));
 }
 
-export async function getFeaturedProjects() {
-  "use cache";
-  cacheLife("max");
-  cacheTag("projects");
-  return db
-    .select()
-    .from(projects)
-    .where(and(eq(projects.published, true), eq(projects.featured, true)))
-    .orderBy(asc(projects.sortOrder), desc(projects.createdAt))
-    .limit(6);
-}
-
 export async function getProjectBySlug(slug: string) {
   "use cache";
   cacheLife("max");

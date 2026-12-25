@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Download, ExternalLink } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { HireBand } from "@/components/site/hire-band";
+import { Key } from "@/components/site/key";
+import { PageTitle } from "@/components/site/page-title";
 import { getProfile } from "@/lib/queries/public";
 
 export const metadata: Metadata = {
   title: "Resume",
-  description: "Download my resume (PDF).",
+  description: "Read or download my resume (PDF).",
 };
 
 export default async function ResumePage() {
@@ -14,26 +15,20 @@ export default async function ResumePage() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">Resume</h1>
-      {url ? (
-        <div className="mt-6 space-y-6">
-          <div className="flex flex-wrap gap-3">
-            <a href={url} download className={buttonVariants()}>
-              <Download size={16} /> Download PDF
-            </a>
-            <a href={url} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
-              Open in new tab <ExternalLink size={14} />
-            </a>
-          </div>
-          <iframe
-            src={url}
-            title="Resume preview"
-            className="hidden h-[80vh] w-full rounded-lg border border-border bg-white md:block"
-          />
-        </div>
-      ) : (
-        <p className="mt-6 text-muted">The resume has not been uploaded yet.</p>
-      )}
+      <div className="wrap">
+        <PageTitle>Resume</PageTitle>
+        {url ? (
+          <>
+            <Key href={url} label="Open the PDF" icon="resume" look="solid" />
+            <iframe src={url} title="Resume preview" className="mt-8 hidden h-[85vh] w-full rounded-md bg-white md:block" />
+          </>
+        ) : (
+          <p className="text-lg text-muted">
+            My resume isn’t online right now. Email me and I’ll send it to you.
+          </p>
+        )}
+      </div>
+      <HireBand />
     </>
   );
 }

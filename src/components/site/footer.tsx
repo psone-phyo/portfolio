@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { getProfile } from "@/lib/queries/public";
+import { ContactLinks } from "./contact-links";
 
 /*
   new Date() is "unstable" during prerender, so Next.js rejects it in a normal
@@ -13,35 +13,20 @@ async function currentYear() {
 }
 
 /** Server Component: reads cached data, ships zero JavaScript to the browser. */
-export async function SiteFooter() {
-  const [profile, year] = await Promise.all([getProfile(), currentYear()]);
-  const links = profile?.socialLinks ?? [];
-
+export async function SiteFooter({ name, hasPosts }: { name: string; hasPosts: boolean }) {
+  const year = await currentYear();
   return (
-    <footer className="mt-24 border-t border-border/60">
-      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted sm:flex-row">
-        <p>
-          © {year} {profile?.name || "Portfolio"}
-        </p>
-        <ul className="flex flex-wrap gap-4">
-          {links.map((l) => (
-            <li key={l.url}>
-              <a
-                href={l.url}
-                // mailto: opens the mail app; only web links get a new tab
-                {...(l.url.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                className="hover:text-accent-glow"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href="/rss.xml" className="hover:text-accent-glow">
-              RSS
-            </a>
-          </li>
-        </ul>
+    <footer className="wrap flex flex-col justify-between gap-x-8 gap-y-2 py-6 text-[0.9375rem] text-muted sm:flex-row sm:items-center">
+      <p>
+        © {year} {name}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-6">
+        <ContactLinks showLabels className="flex-wrap gap-x-6" />
+        {hasPosts ? (
+          <a href="/rss.xml" className="flex h-11 items-center hover:text-foreground">
+            RSS
+          </a>
+        ) : null}
       </div>
     </footer>
   );

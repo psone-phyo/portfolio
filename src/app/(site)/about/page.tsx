@@ -1,80 +1,71 @@
 import type { Metadata } from "next";
-import { Reveal } from "@/components/site/reveal";
-import { Badge, Card } from "@/components/ui/card";
-import { getExperiences, getProfile, getSkills } from "@/lib/queries/public";
-import { formatDate } from "@/lib/utils";
+import Image from "next/image";
+import { Emphasis } from "@/components/site/emphasis";
+import { ExperienceList } from "@/components/site/experience-list";
+import { HireBand } from "@/components/site/hire-band";
+import { PageTitle } from "@/components/site/page-title";
+import { Section } from "@/components/site/section";
+import { SkillBoard } from "@/components/site/skill-board";
+import { groupSkills } from "@/lib/skills";
+import { paragraphs } from "@/lib/text";
+import { getExperiences, getProfile, getPublishedProjects, getSkills } from "@/lib/queries/public";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Background, skills and work experience.",
+  description: "Background, work experience and skills.",
 };
 
 export default async function AboutPage() {
-  const [profile, skills, experiences] = await Promise.all([
+  const [profile, skills, experiences, projects] = await Promise.all([
     getProfile(),
     getSkills(),
     getExperiences(),
+    getPublishedProjects(),
   ]);
-
-  // Group skills by category: { "Languages": [...], "Tools": [...] }
-  const byCategory = new Map<string, typeof skills>();
-  for (const s of skills) {
-    byCategory.set(s.category, [...(byCategory.get(s.category) ?? []), s]);
-  }
+  const [lead, ...rest] = paragraphs(profile?.bio);
 
   return (
-    <div className="space-y-14">
-      <section>
-        <h1 className="text-3xl font-semibold">About</h1>
-        <p className="mt-4 max-w-2xl whitespace-pre-line text-muted">
-          {profile?.bio || "Add a short description of yourself in the dashboard."}
+    <>
+      <div className="wrap">
+        <PageTitle>About</PageTitle>
+        <p className="max-w-[34ch] text-pretty text-[clamp(1.5rem,3.5vw,2.875rem)] font-semibold leading-[1.18]">
+          {lead || "Add a short description of yourself in the dashboard."}
         </p>
-        {profile?.location ? (
-          <p className="mt-3 font-mono text-sm text-accent-glow">{profile.location}</p>
-        ) : null}
-      </section>
-
-      {byCategory.size > 0 && (
-        <Reveal>
-          <h2 className="mb-4 text-2xl font-semibold">Skills</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[...byCategory.entries()].map(([category, items]) => (
-              <Card key={category}>
-                <h3 className="mb-3 font-mono text-sm text-muted">{category}</h3>
-                <ul className="flex flex-wrap gap-2">
-                  {items.map((s) => (
-                    <li key={s.id}>
-                      <Badge>{s.name}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
+        <div className="timetable mt-10 gap-y-8 sm:mt-16">
+          {profile?.avatarUrl ? (
+            <div className="relative aspect-[4/5] w-44 overflow-hidden rounded-md bg-raised sm:w-64 lg:w-[calc(100%-6rem)]">
+              <Image
+                src={profile.avatarUrl}
+                alt={`Portrait of ${profile.name}`}
+                fill
+                sizes="(min-width: 1024px) 28rem, 16rem"
+                className="object-cover object-top"
+              />
+            </div>
+          ) : null}
+          <div className="space-y-6 text-pretty text-lg leading-relaxed text-muted sm:text-xl sm:leading-relaxed lg:col-start-2">
+            {rest.map((p) => (
+              <p key={p} className="whitespace-pre-line">
+                <Emphasis text={p} />
+              </p>
             ))}
           </div>
-        </Reveal>
-      )}
+        </div>
+      </div>
 
       {experiences.length > 0 && (
-        <Reveal>
-          <h2 className="mb-4 text-2xl font-semibold">Experience</h2>
-          <ol className="space-y-6 border-l border-border pl-6">
-            {experiences.map((e) => (
-              <li key={e.id} className="relative">
-                <span className="absolute -left-[31px] top-1.5 size-2.5 rounded-full bg-accent" aria-hidden />
-                <p className="font-mono text-xs text-muted">
-                  {formatDate(e.startDate, false)} – {e.isCurrent || !e.endDate ? "Present" : formatDate(e.endDate, false)}
-                </p>
-                <h3 className="mt-1 text-lg font-semibold">
-                  {e.role} <span className="text-accent-glow">@ {e.company}</span>
-                </h3>
-                {e.description ? (
-                  <p className="mt-1 whitespace-pre-line text-sm text-muted">{e.description}</p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+        <Section id="experience" title="Experience">
+          <ExperienceList items={experiences} />
+        </Section>
       )}
-    </div>
+
+      {skills.length > 0 && (
+        <Section id="skills" title="Skills" note="Pick a bright one to see where I used it.">
+          <SkillBoard groups={groupSkills(skills, projects, experiences)} />
+        </Section>
+      )}
+
+      <HireBand />
+    </>
   );
 }

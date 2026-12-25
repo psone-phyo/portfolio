@@ -1,85 +1,94 @@
-import Link from "next/link";
-import { ArrowRight, Download } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
-import { Reveal } from "@/components/site/reveal";
-import { PostCard, ProjectCard } from "@/components/site/cards";
-import { getFeaturedProjects, getLatestPosts, getProfile } from "@/lib/queries/public";
-import { cn } from "@/lib/utils";
+import type { Metadata } from "next";
+import { ExperienceList } from "@/components/site/experience-list";
+import { Hero } from "@/components/site/hero";
+import { HireBand } from "@/components/site/hire-band";
+import { Key } from "@/components/site/key";
+import { PostRow } from "@/components/site/post-row";
+import { ProjectRow } from "@/components/site/project-row";
+import { Section } from "@/components/site/section";
+import { SkillBoard } from "@/components/site/skill-board";
+import { groupSkills } from "@/lib/skills";
+import { paragraphs, splitBullets } from "@/lib/text";
+import { getExperiences, getLatestPosts, getProfile, getPublishedProjects, getSkills } from "@/lib/queries/public";
 
+const TOP_BULLETS = 3; // per job; the About page has the rest
+
+/** What search results and link previews say about me: the profile, not a slogan. */
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  if (!profile?.name) return {};
+  return { description: [profile.headline, paragraphs(profile.bio).at(-1)].filter(Boolean).join(". ") };
+}
+
+/*
+  Ordered for someone deciding in a minute whether to call me: who, where and
+  when (hero), proof from a real job, projects, skills, and how to reach me.
+*/
 export default async function Home() {
-  // All three are cached ('use cache'), so they're part of the static shell.
-  const [profile, projects, posts] = await Promise.all([
+  // All cached ('use cache'), so they're part of the static shell.
+  const [profile, experiences, projects, skills, posts] = await Promise.all([
     getProfile(),
-    getFeaturedProjects(),
+    getExperiences(),
+    getPublishedProjects(),
+    getSkills(),
     getLatestPosts(3),
   ]);
+  const featured = projects.filter((p) => p.featured).slice(0, 4);
+  const hasMore = experiences.some((job) => splitBullets(job.description).bullets.length > TOP_BULLETS);
 
   return (
     <>
-      <section className="flex flex-col gap-5 py-12 sm:py-20">
-        <p className="font-mono text-sm text-accent">$ whoami</p>
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
-          {profile?.name || "Welcome"}
-        </h1>
-        <p className="max-w-2xl text-lg text-muted sm:text-xl">
-          {profile?.headline || "Set up your profile from the dashboard."}
-        </p>
-        {profile?.bio ? <p className="max-w-2xl text-muted">{profile.bio}</p> : null}
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Link href="/projects" className={buttonVariants({ size: "lg" })}>
-            View projects <ArrowRight size={16} />
-          </Link>
-          <Link href="/contact" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            Get in touch
-          </Link>
-          {profile?.resumeUrl ? (
-            <a
-              href={profile.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "ghost", size: "lg" }))}
-            >
-              <Download size={16} /> Resume
-            </a>
-          ) : null}
-        </div>
-      </section>
+      <Hero profile={profile} />
 
-      {projects.length > 0 && (
-        <Reveal className="py-8">
-          <div className="mb-5 flex items-end justify-between">
-            <h2 className="text-2xl font-semibold">Featured projects</h2>
-            <Link href="/projects" className="text-sm text-accent-glow hover:underline">
-              All projects
-            </Link>
-          </div>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((p) => (
-              <li key={p.id}>
-                <ProjectCard project={p} />
+      {experiences.length > 0 && (
+        <Section
+          id="experience"
+          title="Experience"
+          action={hasMore ? <Key href="/about#experience" label="Full work history" trailingIcon="arrow" /> : null}
+        >
+          <ExperienceList items={experiences} maxBullets={TOP_BULLETS} />
+        </Section>
+      )}
+
+      {featured.length > 0 && (
+        <Section
+          id="projects"
+          title="Projects"
+          action={
+            projects.length > featured.length ? (
+              <Key href="/projects" label={`All ${projects.length} projects`} trailingIcon="arrow" />
+            ) : null
+          }
+        >
+          <ul className="border-b border-border">
+            {featured.map((p) => (
+              <li key={p.id} className="border-t border-border">
+                <ProjectRow project={p} />
               </li>
             ))}
           </ul>
-        </Reveal>
+        </Section>
+      )}
+
+      {skills.length > 0 && (
+        <Section id="skills" title="Skills" note="Pick a bright one to see where I used it.">
+          <SkillBoard groups={groupSkills(skills, projects, experiences)} />
+        </Section>
       )}
 
       {posts.length > 0 && (
-        <Reveal className="py-8">
-          <div className="mb-5 flex items-end justify-between">
-            <h2 className="text-2xl font-semibold">Latest writing</h2>
-            <Link href="/blog" className="text-sm text-accent-glow hover:underline">
-              All posts
-            </Link>
-          </div>
-          <ul className="grid gap-4">
+        <Section id="writing" title="Writing" action={<Key href="/blog" label="All posts" trailingIcon="arrow" />}>
+          <ul className="border-b border-border">
             {posts.map((p) => (
-              <li key={p.id}>
-                <PostCard post={p} />
+              <li key={p.id} className="border-t border-border">
+                <PostRow post={p} />
               </li>
             ))}
           </ul>
-        </Reveal>
+        </Section>
       )}
+
+      <HireBand />
     </>
   );
 }

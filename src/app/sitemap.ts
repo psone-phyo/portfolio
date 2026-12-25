@@ -6,7 +6,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const [posts, projects] = await Promise.all([getPublishedPosts(), getPublishedProjects()]);
 
-  const fixed = ["", "/about", "/projects", "/blog", "/resume", "/contact"].map((path) => ({
+  // The blog joins with its first post, like in the menu.
+  const fixed = ["", "/about", "/projects", ...(posts.length > 0 ? ["/blog"] : []), "/resume", "/contact"].map((path) => ({
     url: `${base}${path}`,
   }));
 
