@@ -1,5 +1,4 @@
 import { cacheLife } from "next/cache";
-import { ContactLinks } from "./contact-links";
 
 /*
   new Date() is "unstable" during prerender, so Next.js rejects it in a normal
@@ -12,7 +11,7 @@ async function currentYear() {
   return new Date().getUTCFullYear();
 }
 
-/** Server Component: reads cached data, ships zero JavaScript to the browser. */
+/** No contact links here: the blue band above and the header already have them. */
 export async function SiteFooter({ name, hasPosts }: { name: string; hasPosts: boolean }) {
   const year = await currentYear();
   return (
@@ -20,14 +19,11 @@ export async function SiteFooter({ name, hasPosts }: { name: string; hasPosts: b
       <p>
         © {year} {name}
       </p>
-      <div className="flex flex-wrap items-center gap-x-6">
-        <ContactLinks showLabels className="flex-wrap gap-x-6" />
-        {hasPosts ? (
-          <a href="/rss.xml" className="flex h-11 items-center hover:text-foreground">
-            RSS
-          </a>
-        ) : null}
-      </div>
+      {hasPosts ? (
+        <a href="/rss.xml" className="flex h-11 items-center hover:text-foreground">
+          RSS
+        </a>
+      ) : null}
     </footer>
   );
 }

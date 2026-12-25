@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Profile } from "@/db/schema";
 import { CONTACT } from "@/lib/site";
 import { paragraphs } from "@/lib/text";
+import { ContactArea } from "./contact-area";
 import { Emphasis } from "./emphasis";
 import { Key } from "./key";
 
@@ -32,12 +33,12 @@ export function Hero({ profile }: { profile: Profile | null }) {
             {profile?.headline || "Set up your profile from the dashboard."}
           </p>
           {profile?.location ? <p className="mt-2 text-lg text-muted">Based in {profile.location}</p> : null}
-          <div id="hero-contact" className="hero-keys mt-6 lg:mt-8">
+          <ContactArea startsVisible id="hero-contact" className="hero-keys mt-6 lg:mt-8">
             {profile?.resumeUrl ? <Key href={profile.resumeUrl} label="Resume" icon="resume" look="solid" /> : null}
             <Key href={`mailto:${CONTACT.email}`} label="Email" icon="mail" />
             <Key href={CONTACT.linkedin} label="LinkedIn" icon="linkedin" />
             <Key href={CONTACT.github} label="GitHub" icon="github" />
-          </div>
+          </ContactArea>
         </div>
         <div className="max-w-[62ch] space-y-5 text-pretty text-lg leading-relaxed text-muted [&>:first-child]:text-foreground">
           {paragraphs(profile?.bio).map((p) => (

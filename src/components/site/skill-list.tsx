@@ -1,15 +1,22 @@
 import type { SkillGroup } from "@/lib/skills";
+import { Neon } from "./neon";
 
-/** Every skill as plain text, one line per category: made to be scanned, or searched with Ctrl+F. */
+/** Skills in one panel per category. The neon is decoration: every word is readable without it. */
 export function SkillList({ groups }: { groups: SkillGroup[] }) {
   return (
-    <dl className="border-b border-border">
+    <Neon className="neon">
       {groups.map((g) => (
-        <div key={g.category} className="timetable gap-y-1 border-t border-border py-4">
-          <dt className="text-lg font-semibold">{g.category}</dt>
-          <dd className="text-pretty text-lg text-muted">{g.skills.join(", ")}</dd>
-        </div>
+        <section key={g.category} className="neon-panel">
+          <h3 className="px-2.5 text-muted">{g.category}</h3>
+          <ul className="mt-2 flex flex-wrap gap-1 text-lg font-semibold sm:text-xl">
+            {g.skills.map((name) => (
+              <li key={name} className="neon-skill">
+                {name}
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </dl>
+    </Neon>
   );
 }

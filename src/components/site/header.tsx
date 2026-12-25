@@ -14,8 +14,7 @@ type HeaderProps = { name: string; resumeUrl: string | null; hasPosts: boolean }
 
 /*
   This is a Client Component ('use client') because it needs browser-only
-  things: usePathname() to mark the current page, useState for the mobile menu
-  and an IntersectionObserver to see whether the hero is still on screen.
+  things: usePathname() to mark the current page and useState for the mobile menu.
 
   Why the <Suspense> boundaries? With Cache Components, Next.js prerenders pages
   ahead of time. On routes like /projects/[slug] the URL is only known when
@@ -53,9 +52,11 @@ export function SiteHeader({ name, resumeUrl, hasPosts }: HeaderProps) {
           <Logo className="h-7 w-auto" />
         </Link>
 
-        <Suspense fallback={<Identity name={name} shown={null} />}>
-          <CurrentIdentity name={name} />
-        </Suspense>
+        {/* Whatever the page itself shows right now is hidden here: see "header" in globals.css */}
+        <div className="ml-4 flex items-center max-[22rem]:ml-2">
+          <span className="header-name hidden font-semibold [font-stretch:112%] sm:block lg:mr-2">{name}</span>
+          <ContactLinks />
+        </div>
 
         <nav aria-label="Main" className="ml-auto hidden self-stretch md:flex">
           <Suspense fallback={<DesktopTabs links={links} pathname={null} />}>
@@ -64,7 +65,9 @@ export function SiteHeader({ name, resumeUrl, hasPosts }: HeaderProps) {
         </nav>
 
         {resumeUrl ? (
-          <Key href={resumeUrl} label="Resume" icon="resume" look="solid" className="key-small ml-auto md:ml-6" />
+          <div className="header-resume ml-auto md:ml-6">
+            <Key href={resumeUrl} label="Resume" icon="resume" look="solid" className="key-small" />
+          </div>
         ) : null}
 
         <button
@@ -87,39 +90,6 @@ export function SiteHeader({ name, resumeUrl, hasPosts }: HeaderProps) {
         </nav>
       )}
     </header>
-  );
-}
-
-/*
-  Name and contact icons. On the home page the hero already shows both in large,
-  so they wait until the hero's contact keys have scrolled out of view and then
-  drop into the header. Everywhere else they are there from the start.
-*/
-function CurrentIdentity({ name }: { name: string }) {
-  const isHome = usePathname() === "/";
-  const [heroGone, setHeroGone] = useState(false);
-
-  useEffect(() => {
-    const keys = isHome && document.getElementById("hero-contact");
-    if (!keys) return;
-    const observer = new IntersectionObserver(([entry]) => setHeroGone(!entry.isIntersecting), {
-      threshold: 0.5,
-      rootMargin: "-64px 0px 0px", // the part hidden behind this header doesn't count
-    });
-    observer.observe(keys);
-    return () => observer.disconnect();
-  }, [isHome]);
-
-  return <Identity name={name} shown={!isHome || heroGone} />;
-}
-
-/** shown = null means "URL unknown yet": CSS then hides it if this page has the hero (globals.css). */
-function Identity({ name, shown }: { name: string; shown: boolean | null }) {
-  return (
-    <div className="identity ml-4 flex items-center max-[22rem]:ml-2" data-shown={shown ?? "unknown"} inert={shown === false}>
-      <span className="hidden font-semibold [font-stretch:112%] sm:block lg:mr-2">{name}</span>
-      <ContactLinks />
-    </div>
   );
 }
 
