@@ -3,8 +3,8 @@ import type { Profile } from "@/db/schema";
 import { CONTACT } from "@/lib/site";
 import { paragraphs } from "@/lib/text";
 import { Emphasis } from "./emphasis";
-import { HeroContact } from "./hero-contact";
 import { Key } from "./key";
+import { PageMarker } from "./page-marker";
 
 /*
   An introduction in the order people ask: who is this, what do they do, where
@@ -33,12 +33,12 @@ export function Hero({ profile }: { profile: Profile | null }) {
             {profile?.headline || "Set up your profile from the dashboard."}
           </p>
           {profile?.location ? <p className="mt-2 text-lg text-muted">Based in {profile.location}</p> : null}
-          <HeroContact className="hero-keys mt-6 lg:mt-8">
+          <PageMarker id="hero-contact" whileInView className="hero-keys mt-6 lg:mt-8">
             {profile?.resumeUrl ? <Key href={profile.resumeUrl} label="Resume" icon="resume" look="solid" /> : null}
             <Key href={`mailto:${CONTACT.email}`} label="Email" icon="mail" />
             <Key href={CONTACT.linkedin} label="LinkedIn" icon="linkedin" />
             <Key href={CONTACT.github} label="GitHub" icon="github" />
-          </HeroContact>
+          </PageMarker>
         </div>
         <div className="max-w-[62ch] space-y-5 text-pretty text-lg leading-relaxed text-muted [&>:first-child]:text-foreground">
           {paragraphs(profile?.bio).map((p) => (

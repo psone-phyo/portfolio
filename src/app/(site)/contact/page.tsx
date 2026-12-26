@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CopyEmail } from "@/components/site/copy-email";
 import { Key } from "@/components/site/key";
+import { PageMarker } from "@/components/site/page-marker";
 import { PageTitle } from "@/components/site/page-title";
 import { CONTACT } from "@/lib/site";
 import { ContactForm } from "./form";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div id="contact-page" className="wrap">
+    <PageMarker id="contact-page" className="wrap">
       <PageTitle>Contact</PageTitle>
       <div className="timetable gap-y-16">
         <section aria-labelledby="direct" className="lg:pr-12">
@@ -34,6 +35,6 @@ export default function ContactPage() {
           <ContactForm />
         </section>
       </div>
-    </div>
+    </PageMarker>
   );
 }
