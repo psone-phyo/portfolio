@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ExperienceList } from "@/components/site/experience-list";
 import { Hero } from "@/components/site/hero";
-import { HireBand } from "@/components/site/hire-band";
 import { Key } from "@/components/site/key";
 import { PostRow } from "@/components/site/post-row";
 import { ProjectRow } from "@/components/site/project-row";
@@ -87,8 +86,6 @@ export default async function Home() {
           </ul>
         </Section>
       )}
-
-      <HireBand />
     </>
   );
 }

@@ -4,7 +4,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/site/back-link";
-import { HireBand } from "@/components/site/hire-band";
 import { PostRow } from "@/components/site/post-row";
 import { RichContent } from "@/components/site/rich-content";
 import { ViewTracker } from "@/components/site/view-tracker";
@@ -116,7 +115,6 @@ async function PostContent({ params }: Pick<PageProps<"/blog/[slug]">, "params">
           </ul>
         </section>
       )}
-      <HireBand />
     </>
   );
 }

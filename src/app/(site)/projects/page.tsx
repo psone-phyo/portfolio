@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { HireBand } from "@/components/site/hire-band";
 import { PageTitle } from "@/components/site/page-title";
 import { ProjectList } from "@/components/site/project-list";
 import { commonTech } from "@/lib/skills";
@@ -38,7 +37,6 @@ export default async function ProjectsPage() {
           </>
         )}
       </div>
-      <HireBand />
     </>
   );
 }

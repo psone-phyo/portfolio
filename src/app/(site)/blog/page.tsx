@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { HireBand } from "@/components/site/hire-band";
 import { KeyFaces, keyClass } from "@/components/site/key";
 import { PageTitle } from "@/components/site/page-title";
 import { PostRow } from "@/components/site/post-row";
@@ -23,7 +22,6 @@ export default function BlogPage(props: PageProps<"/blog">) {
           <PostList searchParams={props.searchParams} />
         </Suspense>
       </div>
-      <HireBand />
     </>
   );
 }

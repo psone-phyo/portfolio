@@ -3,7 +3,7 @@ import { PageTitle } from "./page-title";
 
 export function NotFoundMessage() {
   return (
-    <div className="wrap pb-16">
+    <div className="wrap">
       <PageTitle>Page not found</PageTitle>
       <p className="text-lg text-muted">This address doesn’t lead anywhere. It may have moved, or have a typo.</p>
       <div className="keys mt-8">

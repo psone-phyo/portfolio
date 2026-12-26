@@ -4,25 +4,24 @@ import { PixelIcon } from "./pixel-icon";
 
 /** The three ways to reach me, fixed in lib/site.ts. */
 const LINKS: { label: string; href: string; icon: IconName }[] = [
-  { label: "Email", href: `mailto:${CONTACT.email}`, icon: "mail" },
+  { label: CONTACT.email, href: `mailto:${CONTACT.email}`, icon: "mail" },
   { label: "LinkedIn", href: CONTACT.linkedin, icon: "linkedin" },
   { label: "GitHub", href: CONTACT.github, icon: "github" },
 ];
 
-/** The header's compact version: icons only. */
+/** The footer's contact links. The Contact page has its own, so CSS leaves these out there. */
 export function ContactLinks() {
   return (
-    <ul className="header-contact flex">
+    <ul className="footer-contact flex-wrap gap-x-8">
       {LINKS.map((l) => (
         <li key={l.label}>
           <a
             href={l.href}
-            aria-label={l.label}
-            title={l.label}
             {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="contact-link flex size-11 items-center justify-center text-muted hover:text-foreground"
+            className="contact-link flex h-12 items-center gap-2.5 text-foreground"
           >
             <PixelIcon name={l.icon} />
+            {l.label}
           </a>
         </li>
       ))}

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { HireBand } from "@/components/site/hire-band";
 import { Key } from "@/components/site/key";
 import { PageTitle } from "@/components/site/page-title";
 import { getProfile } from "@/lib/queries/public";
@@ -28,7 +27,6 @@ export default async function ResumePage() {
           </p>
         )}
       </div>
-      <HireBand />
     </>
   );
 }

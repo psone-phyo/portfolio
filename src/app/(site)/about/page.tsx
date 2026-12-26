@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Emphasis } from "@/components/site/emphasis";
 import { ExperienceList } from "@/components/site/experience-list";
-import { HireBand } from "@/components/site/hire-band";
 import { PageTitle } from "@/components/site/page-title";
 import { Section } from "@/components/site/section";
 import { SkillList } from "@/components/site/skill-list";
@@ -63,8 +62,6 @@ export default async function AboutPage() {
           <SkillList groups={groupSkills(skills)} />
         </Section>
       )}
-
-      <HireBand />
     </>
   );
 }

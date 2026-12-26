@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
-import { ContactLinks } from "./contact-links";
 import { Key } from "./key";
 import { Logo } from "./logo";
 import { PixelIcon } from "./pixel-icon";
@@ -52,11 +51,8 @@ export function SiteHeader({ name, resumeUrl, hasPosts }: HeaderProps) {
           <Logo className="h-7 w-auto" />
         </Link>
 
-        {/* Whatever the page itself shows right now is hidden here: see "header" in globals.css */}
-        <div className="ml-4 flex items-center max-[22rem]:ml-2">
-          <span className="header-name hidden font-semibold [font-stretch:112%] sm:block lg:mr-2">{name}</span>
-          <ContactLinks />
-        </div>
+        {/* While the hero shows my name and resume, the header leaves them out: see "header" in globals.css */}
+        <span className="header-name ml-4 hidden font-semibold [font-stretch:112%] sm:block">{name}</span>
 
         <nav aria-label="Main" className="ml-auto hidden self-stretch md:flex">
           <Suspense fallback={<DesktopTabs links={links} pathname={null} />}>

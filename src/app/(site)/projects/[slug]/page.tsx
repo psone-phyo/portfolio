@@ -3,7 +3,6 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/site/back-link";
-import { HireBand } from "@/components/site/hire-band";
 import { Key } from "@/components/site/key";
 import { PageIndex } from "@/components/site/page-index";
 import { ProjectRow } from "@/components/site/project-row";
@@ -117,7 +116,6 @@ async function ProjectContent({ params }: Pick<PageProps<"/projects/[slug]">, "p
           <ProjectRow project={next} />
         </section>
       ) : null}
-      <HireBand />
     </>
   );
 }
