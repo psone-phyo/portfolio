@@ -16,17 +16,17 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
         <Input id="name" name="name" defaultValue={profile?.name} required maxLength={100} />
         <FieldError state={state} name="name" />
       </Field>
-      <Field label="Headline" htmlFor="headline" hint="The first line next to your name on Home. Say what you do, e.g. “Full-stack developer building…”">
+      <Field label="Headline" htmlFor="headline" hint="The line under your name on Home. Say what you do, e.g. “Full-stack developer building…”">
         <Input id="headline" name="headline" defaultValue={profile?.headline} maxLength={200} />
       </Field>
       <Field
         label="Short description"
         htmlFor="bio"
-        hint="Shown on About. Leave an empty line between paragraphs. The last paragraph is also at the top of Home, so use it for what you are looking for and when you can start."
+        hint="Shown at the top of Home and on About. Leave an empty line between paragraphs. Start with who you are, and end with what you are looking for and when you can start."
       >
         <Textarea id="bio" name="bio" rows={10} defaultValue={profile?.bio} maxLength={3000} />
       </Field>
-      <Field label="Location" htmlFor="location" hint="While it says Singapore, Home also shows the current time there.">
+      <Field label="Location" htmlFor="location" hint="Shown on Home as “Based in …”">
         <Input id="location" name="location" defaultValue={profile?.location} maxLength={100} />
       </Field>
 
