@@ -1,11 +1,18 @@
 import { LOGO_BOUNDS, LOGO_COLORS, LOGO_CURSOR, LOGO_P } from "@/lib/logo";
 
 /**
- * The pixel "P" logo as inline SVG. The cursor blinks like a terminal
- * (CSS in globals.css; it stays still for visitors who prefer reduced motion).
+ * The logo in the header. `src` is the one uploaded in the dashboard; without it, this is the
+ * pixel "P" as inline SVG. Its cursor blinks like a terminal (CSS in
+ * globals.css; it stays still for visitors who prefer reduced motion).
  * Decorative here: the link around it carries the accessible name.
  */
-export function Logo({ className }: { className?: string }) {
+export function Logo({ src, className }: { src: string | null; className?: string }) {
+  if (src) {
+    // A plain <img>: a logo this small has nothing to gain from next/image.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt="" className={className} />;
+  }
+
   const { x, y, width, height } = LOGO_BOUNDS;
   return (
     <svg

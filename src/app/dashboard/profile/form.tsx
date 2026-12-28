@@ -32,6 +32,20 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
 
       <FileUpload name="avatarUrl" folder="avatars" label="Portrait (shown at the top of Home and on About)" defaultValue={profile?.avatarUrl} />
       <FileUpload name="resumeUrl" folder="resume" label="Resume (PDF)" defaultValue={profile?.resumeUrl} />
+      <FileUpload
+        name="logoUrl"
+        folder="branding"
+        label="Logo (top bar)"
+        hint="PNG or WebP with a transparent background, in light colours: the site is dark. Without one, the pixel P is shown."
+        defaultValue={profile?.logoUrl}
+      />
+      <FileUpload
+        name="faviconUrl"
+        folder="branding"
+        label="Browser tab icon"
+        hint="Square PNG, 180×180 or larger. Also used when someone adds the site to their iPhone home screen. Without one, the pixel P is shown."
+        defaultValue={profile?.faviconUrl}
+      />
 
       <FormMessage state={state} />
       <SubmitButton>Save profile</SubmitButton>

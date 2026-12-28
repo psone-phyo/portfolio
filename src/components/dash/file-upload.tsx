@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { FileText, ImagePlus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type Folder = "covers" | "gallery" | "avatars" | "content" | "resume";
+type Folder = "covers" | "gallery" | "avatars" | "content" | "resume" | "branding";
 
 /** POST a file to /api/upload and return its public URL. */
 export async function uploadFile(file: File, folder: Folder): Promise<string> {
@@ -26,11 +26,13 @@ export function FileUpload({
   folder,
   defaultValue,
   label,
+  hint,
 }: {
   name: string;
   folder: Folder;
   defaultValue?: string | null;
   label: string;
+  hint?: string;
 }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
@@ -60,7 +62,11 @@ export function FileUpload({
       <div className="flex items-center gap-3">
         {url && !isPdf ? (
           // eslint-disable-next-line @next/next/no-img-element -- admin preview only
-          <img src={url} alt="" className="h-16 w-24 rounded-md border border-border object-cover" />
+          <img
+            src={url}
+            alt=""
+            className={`h-16 w-24 rounded-md border border-border ${folder === "branding" ? "bg-background object-contain p-2" : "object-cover"}`}
+          />
         ) : null}
         {url && isPdf ? (
           <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-accent-glow hover:underline">
@@ -84,6 +90,7 @@ export function FileUpload({
           </Button>
         ) : null}
       </div>
+      {hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
       {error ? <p role="alert" className="mt-1 text-xs text-red-300">{error}</p> : null}
     </div>
   );

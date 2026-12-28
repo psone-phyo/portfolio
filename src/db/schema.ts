@@ -30,6 +30,8 @@ export const profile = pgTable("profile", {
   location: text("location").notNull().default(""),
   avatarUrl: text("avatar_url"),
   resumeUrl: text("resume_url"),
+  logoUrl: text("logo_url"), // null => the pixel P (lib/logo.ts)
+  faviconUrl: text("favicon_url"), // null => app/icon.tsx and app/apple-icon.tsx
   socialLinks: jsonb("social_links")
     .$type<SocialLink[]>()
     .notNull()

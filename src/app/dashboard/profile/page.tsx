@@ -14,7 +14,7 @@ export default async function ProfilePage() {
   const [row] = await db.select().from(profile).where(eq(profile.id, 1));
   return (
     <>
-      <PageHeader title="Profile" description="Your name, bio, portrait and resume. Email, LinkedIn and GitHub are fixed in src/lib/site.ts." />
+      <PageHeader title="Profile" description="Your name, bio, portrait, resume, logo and tab icon. Email, LinkedIn and GitHub are fixed in src/lib/site.ts." />
       <ProfileForm profile={row ?? null} />
     </>
   );

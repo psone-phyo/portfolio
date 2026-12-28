@@ -4,7 +4,7 @@ import { getAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireEnv } from "@/lib/env";
 
-const FOLDERS = new Set(["covers", "gallery", "avatars", "content", "resume"]);
+const FOLDERS = new Set(["covers", "gallery", "avatars", "content", "resume", "branding"]);
 const MAX_IMAGE = 5 * 1024 * 1024; // 5 MB
 const MAX_PDF = 10 * 1024 * 1024; // 10 MB
 

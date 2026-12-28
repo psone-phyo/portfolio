@@ -9,7 +9,7 @@ import { Logo } from "./logo";
 import { PixelIcon } from "./pixel-icon";
 import { useSlider } from "./use-slider";
 
-type HeaderProps = { name: string; resumeUrl: string | null; hasPosts: boolean };
+type HeaderProps = { name: string; logo: string | null; resumeUrl: string | null; hasPosts: boolean };
 
 /*
   This is a Client Component ('use client') because it needs browser-only
@@ -20,7 +20,7 @@ type HeaderProps = { name: string; resumeUrl: string | null; hasPosts: boolean }
   someone visits, so usePathname() has to wait. Only the parts that read the URL
   sit inside <Suspense>: the rest of the header is prerendered.
 */
-export function SiteHeader({ name, resumeUrl, hasPosts }: HeaderProps) {
+export function SiteHeader({ name, logo, resumeUrl, hasPosts }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -48,7 +48,7 @@ export function SiteHeader({ name, resumeUrl, hasPosts }: HeaderProps) {
     <header className="site-header sticky top-0 z-40 border-b border-border bg-background">
       <div className="wrap flex h-16 items-center">
         <Link href="/" aria-label={`${name}, home`} className="-m-2 p-2" onNavigate={close}>
-          <Logo className="h-7 w-auto" />
+          <Logo src={logo} className="h-7 w-auto max-w-20 object-contain object-left sm:max-w-40" />
         </Link>
 
         {/* While the hero shows my name and resume, the header leaves them out: see "header" in globals.css */}

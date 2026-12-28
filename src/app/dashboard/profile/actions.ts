@@ -16,6 +16,8 @@ const schema = z.object({
   location: z.string().max(100),
   avatarUrl: z.union([httpUrl, z.literal("")]),
   resumeUrl: z.union([httpUrl, z.literal("")]),
+  logoUrl: z.union([httpUrl, z.literal("")]),
+  faviconUrl: z.union([httpUrl, z.literal("")]),
 });
 
 export async function saveProfile(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -28,6 +30,8 @@ export async function saveProfile(_prev: ActionState, formData: FormData): Promi
     location: str(formData, "location"),
     avatarUrl: str(formData, "avatarUrl"),
     resumeUrl: str(formData, "resumeUrl"),
+    logoUrl: str(formData, "logoUrl"),
+    faviconUrl: str(formData, "faviconUrl"),
   });
   if (!parsed.success) return fromZod(parsed.error);
 
@@ -39,6 +43,8 @@ export async function saveProfile(_prev: ActionState, formData: FormData): Promi
     location: d.location,
     avatarUrl: orNull(d.avatarUrl),
     resumeUrl: orNull(d.resumeUrl),
+    logoUrl: orNull(d.logoUrl),
+    faviconUrl: orNull(d.faviconUrl),
     updatedAt: new Date(),
   };
 

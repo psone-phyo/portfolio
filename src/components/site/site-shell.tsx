@@ -17,7 +17,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      <SiteHeader name={name} resumeUrl={profile?.resumeUrl ?? null} hasPosts={hasPosts} />
+      <SiteHeader name={name} logo={profile?.logoUrl ?? null} resumeUrl={profile?.resumeUrl ?? null} hasPosts={hasPosts} />
       <main id="content" className="flex-1">
         {children}
       </main>

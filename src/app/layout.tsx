@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { siteUrl } from "@/lib/env";
+import { getProfile } from "@/lib/queries/public";
 import "./globals.css";
 
 /*
@@ -15,7 +16,7 @@ const archivo = Archivo({
 
 const NAME = "Pyae Sone Phyo";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   // Makes relative URLs in metadata (like og:image) absolute.
   metadataBase: new URL(siteUrl()),
   title: { default: `${NAME} | Portfolio`, template: `%s | ${NAME}` },
@@ -28,6 +29,12 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
 };
+
+/** The tab icon uploaded in the dashboard replaces the generated ones (app/icon.tsx, app/apple-icon.tsx). */
+export async function generateMetadata(): Promise<Metadata> {
+  const favicon = (await getProfile())?.faviconUrl;
+  return favicon ? { ...metadata, icons: { icon: favicon, apple: favicon } } : metadata;
+}
 
 export const viewport: Viewport = {
   themeColor: "#0a0e17",
